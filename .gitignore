@@ -1,0 +1,30 @@
+# Gradle
+.gradle/
+.kotlin/
+build/
+
+# Android Studio
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration and secrets
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.env
+
+# Build outputs
+*.apk
+*.aab
+
+# Exported databases: may contain real health data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+.DS_Store
