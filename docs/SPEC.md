@@ -48,19 +48,24 @@ Au bilan, l'application propose une cible ; l'utilisateur l'accepte ou garde l'a
 3. Dépense estimée : calories moyennes − (évolution de la tendance en kg × 7700 ÷ 14). Au moins 10 jours de nutrition complets sur 14.
 4. Cible : dépense estimée + (variation visée en kg par semaine × 7700 ÷ 7), négative en sèche, positive en prise de masse.
 5. Variation limitée à 200 kcal par bilan. Jamais sous le plancher de sécurité.
-6. Bilan tous les 7 jours. Aucun changement pendant les 14 premiers jours d'un mode ou si les données manquent.
+6. Sèche et prise de masse : au début du mode, l'application propose aussitôt de bouger la cible de 200 kcal par rapport à la précédente (la formule du point 4 ne sert que s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
+7. Reverse diet : bilan tous les 7 jours. Maintien : bilan tous les 7 jours, aucun changement pendant les 14 premiers jours.
+8. Aucun changement si les données manquent, ou si la cible n'a pas été respectée : au moins 4 des 5 derniers jours terminés à ± 5 % de la cible en calories.
+
+Aucune variation de la cible ne s'applique sans la validation de l'utilisateur, y compris au début d'un mode. S'il refuse, l'ancienne cible reste et le délai avant la proposition suivante repart du jour du refus.
+
+Poids stabilisé : droite ajustée sur les pesées des 5 derniers jours (au moins 3), en écartant celles à plus de 1 kg de la droite tracée avec les autres ; le poids est stabilisé si la droite varie de moins de 0,25 kg par semaine. Le seuil et le nombre de jours sont des paramètres.
 
 Plancher de sécurité : métabolisme de base estimé (Mifflin-St Jeor). Homme : 10 × poids(kg) + 6,25 × taille(cm) − 5 × âge + 5. Femme : même formule avec − 161 au lieu de + 5. Au plancher, proposer une pause au maintien.
 
-Macros : protéines 2 g/kg, lipides 0,8 g/kg, le reste en glucides (4, 9 et 4 kcal/g).
+Macros : protéines 2 g/kg, lipides 1 g/kg, le reste en glucides (4, 9 et 4 kcal/g). Ils sont indicatifs : seules les calories consommées comptent dans les règles.
 
 ## Sèche
-Perte visée : 0,7 % du poids par semaine.
-| Situation au bilan | Proposition |
+| Situation | Proposition |
 | --- | --- |
-| Rythme à ± 0,15 point de la cible | Garder les calories |
-| Perte trop lente | Baisser |
-| Perte de plus de 1 % par semaine | Remonter |
+| Poids stabilisé ou en hausse | Baisser de 200 kcal |
+| Perte d'au moins 0,25 kg et d'au plus 1 % du poids par semaine | Garder les calories |
+| Perte de plus de 1 % par semaine | Remonter de 200 kcal |
 | Pas en baisse de plus de 20 % | Retrouver les pas avant de baisser |
 | Ressenti en baisse de 2 points ou volume en baisse de 20 % | Ne pas baisser, envisager une pause au maintien |
 
@@ -75,7 +80,7 @@ Perte visée : 0,7 % du poids par semaine.
 La cible suit la dépense estimée. Référence : poids tendance au début du mode. Au-delà de 1 % d'écart, ajuster de 100 kcal dans l'autre sens.
 
 ## Prise de masse
-Hausse visée : 0,25 % du poids par semaine, maximum 0,5 %. Trop lent : ajouter. Au-dessus du maximum : retirer. Proche de la cible : garder.
+Poids stabilisé ou en baisse : ajouter 200 kcal. Hausse d'au moins 0,25 kg et d'au plus 0,5 % du poids par semaine : garder. Au-dessus : retirer 200 kcal.
 
 ## Composant des règles
 `core/rules` reçoit les données et les paramètres, renvoie une cible et sa raison. Il ne connaît ni l'écran, ni la base, ni Health Connect. Chaque règle est une classe distincte. Toutes les valeurs ci-dessus sont des paramètres : valeurs par défaut dans un seul fichier, modifications de l'utilisateur dans `user_profile`.
@@ -106,14 +111,15 @@ Ces choix complètent les règles ci-dessus et l'emportent en cas d'écart. Ils 
 | `ExpenditureEstimator` | Sans assez de données : aucune cible, et affichage de ce qui manque. | Principe du bilan énergétique [2] |
 | `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. Le plancher l'emporte toujours. | Arbitraire |
 | `MacroSplitter` | Si protéines et lipides dépassent la cible : glucides à 0, puis lipides réduits, avec un message. | Arbitraire |
-| `ReviewSchedule` | Le blocage des 14 premiers jours ne s'applique pas au reverse diet. | Nécessaire à la hausse hebdomadaire |
-| `CuttingRule` | Entre 0,85 % et 1 % de perte par semaine : garder. Le tableau donne le sens, la formule le montant ; s'ils se contredisent, garder et l'expliquer. | 0,5 à 1 % par semaine conseillé [3] |
+| `ReviewSchedule` | Le blocage des 14 premiers jours ne vaut que pour le maintien. | Choix de l'utilisateur |
+| `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. | Choix de l'utilisateur |
 | `CuttingAlerts` | Moyenne des 7 derniers jours comparée aux 7 précédents, pour les pas, le ressenti et le total de séries. Pas d'alerte sans données dans les deux fenêtres. | Arbitraire |
 | `CuttingPriority` | Perte trop rapide, puis ressenti ou volume, puis pas, puis rythme. Une alerte empêche une baisse, jamais une remontée. | Arbitraire, choix prudent |
-| `StableWeightRule` | Poids stable : évolution de la tendance d'au plus 0,25 % par semaine, dans les deux sens. | Arbitraire, bien plus strict que le seuil de 3 % à long terme [4] |
+| `StableWeightRule` | Voir « Poids stabilisé ». Sur 5 jours, l'erreur est fréquente (environ 4 fois sur 10 sur des pesées simulées). | Choix de l'utilisateur |
+| `AdherenceRule` | Jour respecté : calories à ± 5 % de la cible. 4 jours sur 5 requis. | Choix de l'utilisateur |
 | `ReverseDietRule` | Hausse du poids au-dessus de 0,25 % par semaine : garder, dès la première semaine. | Arbitraire. Aucun avantage démontré face au retour direct au maintien [5], qui reste donc proposé |
 | `MaintenanceRule` | L'ajustement de 100 kcal s'ajoute à la dépense estimée, dans la limite de 200 kcal par bilan. | Arbitraire |
-| `BulkingRule` | Hausse entre 0,15 % et 0,5 % par semaine : garder. En dessous : ajouter. Au-dessus : retirer. | 0,25 à 0,5 % par semaine conseillé [6] ; la borne de 0,15 % est arbitraire |
+| `BulkingRule` | Applique « Prise de masse » par pas de 200 kcal. | Choix de l'utilisateur ; 0,5 % maximum conseillé [6] |
 
 Sources, consultées par leurs résumés :
 1. [Weight Rhythms: Weight Increases during Weekends](https://karger.com/ofa/article-split/7/1/36/240088/Weight-Rhythms-Weight-Increases-during-Weekends)
