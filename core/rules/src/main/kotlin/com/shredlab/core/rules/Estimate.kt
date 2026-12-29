@@ -29,6 +29,14 @@ sealed interface MissingData {
         override val found: Int,
         override val required: Int,
     ) : MissingData
+
+    /** Days on which the target was followed. */
+    data class FollowedDays(
+        override val from: LocalDate,
+        override val to: LocalDate,
+        override val found: Int,
+        override val required: Int,
+    ) : MissingData
 }
 
 /** What is missing, empty when the value is available. */

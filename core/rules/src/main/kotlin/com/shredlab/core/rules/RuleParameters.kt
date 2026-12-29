@@ -36,4 +36,16 @@ data class RuleParameters(
     // Review schedule
     val reviewIntervalDays: Int,
     val phaseLockDays: Int,
+
+    // Weight stability and adherence, used to adjust cutting and bulking targets
+    /** Days of weigh-ins and intake looked at, and minimum delay between two target changes. */
+    val stabilityWindowDays: Int,
+    val stabilityMinWeighIns: Int,
+    /** A weight changing by less than this is stable. */
+    val stableWeightMaxKgPerWeek: Double,
+    /** A weigh-in further than this from the fitted line is left out. */
+    val weighInOutlierKg: Double,
+    /** A day follows the target when its calories are within this percentage of it. */
+    val adherenceTolerancePercent: Double,
+    val adherenceMinDays: Int,
 )

@@ -14,6 +14,8 @@ class RuleSet(
     val targetFormula: TargetFormula = DefaultTargetFormula(parameters),
     targetLimiter: TargetLimiter = DefaultTargetLimiter(parameters),
     macroSplitter: MacroSplitter = DefaultMacroSplitter(parameters),
+    val stableWeight: StableWeightRule = DefaultStableWeightRule(parameters),
+    val adherence: AdherenceRule = DefaultAdherenceRule(parameters),
     val reviewSchedule: ReviewSchedule = DefaultReviewSchedule(parameters),
 ) {
     val targetBuilder =

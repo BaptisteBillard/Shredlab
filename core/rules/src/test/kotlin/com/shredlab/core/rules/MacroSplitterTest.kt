@@ -9,13 +9,13 @@ class MacroSplitterTest {
 
     @Test
     fun `carbs take what is left`() {
-        // 160 g and 64 g use 1216 kcal of 2000.
-        assertEquals(MacroSplit(Macros(160, 64, 196)), splitter.split(2000, 80.0))
+        // 160 g and 80 g use 1360 kcal of 2000.
+        assertEquals(MacroSplit(Macros(160, 80, 160)), splitter.split(2000, 80.0))
     }
 
     @Test
     fun `protein and fat filling the target exactly need no reduction`() {
-        assertEquals(MacroSplit(Macros(160, 64, 0)), splitter.split(1216, 80.0))
+        assertEquals(MacroSplit(Macros(160, 80, 0)), splitter.split(1360, 80.0))
     }
 
     @Test

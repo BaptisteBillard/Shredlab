@@ -5,13 +5,14 @@ import java.time.LocalDate
 /** Tells whether the target may be reviewed today and, if not, why. */
 interface ReviewSchedule {
     /**
-     * The day a phase starts is day 0. [lastReview] is null before the first review.
+     * The day a phase starts is day 0. [lastChange] is the last target change in cutting and
+     * bulking, the last review otherwise, and null when there is none yet.
      * [missingData] is what the estimates needed by the review lack, empty when they are available.
      */
     fun check(
         mode: Mode,
         phaseStart: LocalDate,
-        lastReview: LocalDate?,
+        lastChange: LocalDate?,
         today: LocalDate,
         missingData: List<MissingData>,
     ): ReviewStatus
@@ -25,7 +26,7 @@ sealed interface ReviewStatus {
     /** The mode started too recently for its target to change. */
     data class PhaseTooRecent(val nextReview: LocalDate) : Blocked
 
-    /** The previous review is too recent. */
+    /** The previous review or change is too recent. */
     data class TooEarly(val nextReview: LocalDate) : Blocked
 
     /** The review date has come, but data is missing. */
@@ -36,17 +37,22 @@ class DefaultReviewSchedule(private val parameters: RuleParameters) : ReviewSche
     override fun check(
         mode: Mode,
         phaseStart: LocalDate,
-        lastReview: LocalDate?,
+        lastChange: LocalDate?,
         today: LocalDate,
         missingData: List<MissingData>,
     ): ReviewStatus {
-        // A review from a previous phase does not count.
-        val reference = maxOf(lastReview ?: phaseStart, phaseStart)
-        val intervalEnd = reference.plusDays(parameters.reviewIntervalDays.toLong())
-        // Reverse diet raises the target every week from the start.
+        // A change made in a previous phase does not count.
+        val reference = maxOf(lastChange ?: phaseStart, phaseStart)
+        // Cutting and bulking wait for the weight to settle; the other modes follow a calendar.
+        val interval = when (mode) {
+            Mode.CUTTING, Mode.BULKING -> parameters.stabilityWindowDays
+            Mode.REVERSE_DIET, Mode.MAINTENANCE -> parameters.reviewIntervalDays
+        }
+        val intervalEnd = reference.plusDays(interval.toLong())
+        // Only maintenance is locked at the start of a phase.
         val lockEnd = when (mode) {
-            Mode.REVERSE_DIET -> phaseStart
-            else -> phaseStart.plusDays(parameters.phaseLockDays.toLong())
+            Mode.MAINTENANCE -> phaseStart.plusDays(parameters.phaseLockDays.toLong())
+            else -> phaseStart
         }
         val nextReview = maxOf(intervalEnd, lockEnd)
         return when {

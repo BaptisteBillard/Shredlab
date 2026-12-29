@@ -15,42 +15,45 @@ class ReviewScheduleTest {
         expected: ReviewStatus,
         today: Int,
         mode: Mode = Mode.CUTTING,
-        lastReview: Int? = null,
+        lastChange: Int? = null,
         missingData: List<MissingData> = emptyList(),
     ) = assertEquals(
         expected,
-        schedule.check(mode, start, lastReview?.let(::day), day(today), missingData),
+        schedule.check(mode, start, lastChange?.let(::day), day(today), missingData),
     )
 
     @Test
-    fun `no review during the first 14 days, except in reverse diet`() {
-        for (mode in Mode.entries - Mode.REVERSE_DIET) {
-            check(ReviewStatus.PhaseTooRecent(day(14)), today = 7, mode = mode)
-            check(ReviewStatus.PhaseTooRecent(day(14)), today = 13, mode = mode)
-            check(ReviewStatus.Due, today = 14, mode = mode)
+    fun `cutting and bulking are reviewed 5 days after the phase start or the last change`() {
+        for (mode in listOf(Mode.CUTTING, Mode.BULKING)) {
+            check(ReviewStatus.TooEarly(day(5)), today = 4, mode = mode)
+            check(ReviewStatus.Due, today = 5, mode = mode)
+            check(ReviewStatus.TooEarly(day(13)), today = 12, mode = mode, lastChange = 8)
+            check(ReviewStatus.Due, today = 13, mode = mode, lastChange = 8)
         }
     }
 
     @Test
-    fun `reverse diet is reviewed from day 7`() {
-        check(ReviewStatus.TooEarly(day(7)), today = 6, mode = Mode.REVERSE_DIET)
-        check(ReviewStatus.Due, today = 7, mode = Mode.REVERSE_DIET)
+    fun `maintenance is locked during the first 14 days`() {
+        check(ReviewStatus.PhaseTooRecent(day(14)), today = 13, mode = Mode.MAINTENANCE)
+        check(ReviewStatus.Due, today = 14, mode = Mode.MAINTENANCE)
     }
 
     @Test
-    fun `reviews are 7 days apart`() {
-        check(ReviewStatus.TooEarly(day(21)), today = 20, lastReview = 14)
-        check(ReviewStatus.Due, today = 21, lastReview = 14)
+    fun `reverse diet is reviewed every 7 days, from day 7`() {
+        check(ReviewStatus.TooEarly(day(7)), today = 6, mode = Mode.REVERSE_DIET)
+        check(ReviewStatus.Due, today = 7, mode = Mode.REVERSE_DIET)
+        check(ReviewStatus.TooEarly(day(14)), today = 13, mode = Mode.REVERSE_DIET, lastChange = 7)
+        check(ReviewStatus.Due, today = 14, mode = Mode.REVERSE_DIET, lastChange = 7)
     }
 
     @Test
     fun `a review from a previous phase does not count`() {
-        check(ReviewStatus.TooEarly(day(7)), today = 6, mode = Mode.REVERSE_DIET, lastReview = -3)
+        check(ReviewStatus.TooEarly(day(7)), today = 6, mode = Mode.REVERSE_DIET, lastChange = -3)
     }
 
     @Test
     fun `missing data blocks a review that is due, with its own reason`() {
-        check(ReviewStatus.NotEnoughData(missing), today = 14, missingData = missing)
-        check(ReviewStatus.PhaseTooRecent(day(14)), today = 13, missingData = missing)
+        check(ReviewStatus.NotEnoughData(missing), today = 5, missingData = missing)
+        check(ReviewStatus.TooEarly(day(5)), today = 4, missingData = missing)
     }
 }

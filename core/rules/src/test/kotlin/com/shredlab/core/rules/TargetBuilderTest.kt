@@ -13,7 +13,7 @@ class TargetBuilderTest {
         assertEquals(
             CalorieTarget(
                 caloriesKcal = 2000,
-                macros = Macros(176, 64, 180),
+                macros = Macros(176, 80, 144),
                 reason = TargetReason(TargetSituation.PHASE_START),
                 rulesVersion = RULES_VERSION,
                 parameters = parameters,
