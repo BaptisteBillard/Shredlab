@@ -57,10 +57,10 @@ Dépend de : 01
 - Types d'entrée et de sortie, raison de la cible, version des règles, fichier des paramètres par défaut, point d'assemblage.
 - Tendance et dépense : `DayCompletenessRule`, `WeightTrendEstimator`, `ExpenditureEstimator`.
 - Cible et macros : formule de la cible, plancher Mifflin-St Jeor, `TargetLimiter`, `MacroSplitter`.
-- Conditions du bilan : `ReviewSchedule`.
+- Conditions du bilan : `ReviewSchedule`, `StableWeightRule`, `AdherenceRule`.
 
 **Vérification**
-- Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours complets sur 14, jours 6, 7, 13 et 14.
+- Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours complets sur 14, jours 4, 5, 6, 7, 13 et 14, seuil de poids stabilisé, 3 et 4 jours respectés sur 5.
 - Journée en cours exclue, correction manuelle prioritaire, une raison distincte par blocage.
 - Plancher homme et femme, prioritaire sur la limite de 200 kcal ; glucides jamais négatifs ; total des macros égal à la cible, à l'arrondi près.
 - Un composant se remplace par un faux dans un test.
@@ -74,9 +74,9 @@ Dépend de : 02
 - `CuttingPriority` : ordre des situations.
 
 **Vérification**
-- Tests à chaque seuil du tableau, zone de 0,85 % à 1 % comprise.
+- Tests à chaque seuil du tableau.
 - Chaque alerte seule, puis combinées ; données d'alerte absentes.
-- Contradiction entre tableau et formule : calories gardées, avec explication.
+- Première baisse de 200 kcal au début de la phase.
 
 ### 04. Base de données
 Dépend de : 01
@@ -156,7 +156,7 @@ Dépend de : 03
 
 **Contenu**
 - `MaintenanceRule`.
-- `StableWeightRule` et `ReverseDietRule`, retour direct au maintien compris.
+- `ReverseDietRule`, retour direct au maintien compris.
 - `BulkingRule`.
 
 **Vérification**
