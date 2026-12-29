@@ -22,9 +22,13 @@ Permissions : lecture de la nutrition, des pas et du poids uniquement. Synchroni
 ## Écrans
 - Connexion santé : disponibilité de Health Connect, permissions, état et dernière synchronisation.
 - Aujourd'hui : cible et macros, consommé, pas, poids et tendance, date du prochain bilan, raison de la cible.
-- Ajouter une séance : date, séries par muscle, ressenti, commentaire.
+- Ajouter une séance : date, séries par muscle, ressenti, commentaire. Plusieurs séances le même jour sont possibles ; une séance peut être modifiée ou supprimée.
 - Évolution : courbes de poids, calories, pas, volume, ressenti.
-- Réglages : mode, rythme visé, tous les paramètres, taille, date de naissance, sexe, export de la base.
+- Réglages : mode, rythme visé, tous les paramètres, taille, date de naissance, sexe, export de la base. Tous les paramètres des règles sont réglables, chacun dans des bornes raisonnables ; le plancher de sécurité ne peut pas être désactivé.
+
+Export : copie du fichier SQLite, sans import en V1. La sauvegarde automatique Android est désactivée.
+
+Installation : APK installé directement, clé de signature gardée hors du dépôt.
 
 ## Modes
 | Mode | Cible de départ | Fin |
