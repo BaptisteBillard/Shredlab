@@ -15,3 +15,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // HealthSource exposes the permission request as an ActivityResultContract.
+    api(libs.androidx.activity)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
