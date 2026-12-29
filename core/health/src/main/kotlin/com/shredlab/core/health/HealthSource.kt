@@ -7,7 +7,12 @@ import java.time.LocalDate
 interface HealthSource {
     suspend fun availability(): HealthAvailability
 
-    /** Metrics the user currently allows. Can change at any time, outside the app. */
+    /**
+     * Metrics the user currently allows, none if the source is not available. Can change at any time,
+     * outside the app.
+     *
+     * @throws HealthSourceException if the source fails while answering.
+     */
     suspend fun grantedMetrics(): Set<HealthMetric>
 
     /**
@@ -45,4 +50,4 @@ enum class HealthAvailability {
 enum class HealthMetric { NUTRITION, STEPS, WEIGHT }
 
 /** The source failed. The message never contains health data. */
-class HealthSourceException(cause: Throwable) : Exception("Health source read failed", cause)
+class HealthSourceException(cause: Throwable) : Exception("Health source call failed", cause)
