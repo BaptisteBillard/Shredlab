@@ -1,0 +1,30 @@
+name: Android
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Lint, tests et APK dev
+        run: ./gradlew lintDevDebug test assembleDevDebug
+
+      - name: Publier l'APK dev
+        uses: actions/upload-artifact@v7
+        with:
+          name: shredlab-dev-apk
+          path: app/build/outputs/apk/dev/debug/*.apk
+          if-no-files-found: error
