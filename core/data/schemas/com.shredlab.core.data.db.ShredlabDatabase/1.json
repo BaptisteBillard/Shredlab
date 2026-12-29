@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "016e7a9eb86c3f47c4664a8920b5981a",
+    "identityHash": "c6aea63315e52447741f18f47db28fb7",
     "entities": [
       {
         "tableName": "user_profile",
@@ -266,7 +266,7 @@
       },
       {
         "tableName": "calorie_target",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `calories_kcal` INTEGER NOT NULL, `protein_g` INTEGER NOT NULL, `fat_g` INTEGER NOT NULL, `carbs_g` INTEGER NOT NULL, `status` TEXT NOT NULL, `reason` TEXT NOT NULL, `rules_version` INTEGER NOT NULL, `rule_parameters` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `calories_kcal` INTEGER NOT NULL, `protein_g` INTEGER NOT NULL, `fat_g` INTEGER NOT NULL, `carbs_g` INTEGER NOT NULL, `status` TEXT NOT NULL, `decided_on` TEXT, `reason` TEXT NOT NULL, `rules_version` INTEGER NOT NULL, `rule_parameters` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -317,6 +317,11 @@
             "notNull": true
           },
           {
+            "fieldPath": "decidedOn",
+            "columnName": "decided_on",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "reason",
             "columnName": "reason",
             "affinity": "TEXT",
@@ -357,7 +362,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '016e7a9eb86c3f47c4664a8920b5981a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6aea63315e52447741f18f47db28fb7')"
     ]
   }
 }

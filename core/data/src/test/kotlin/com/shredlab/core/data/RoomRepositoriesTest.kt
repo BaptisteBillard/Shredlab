@@ -4,16 +4,16 @@ import com.shredlab.core.data.db.InMemoryDatabase
 import com.shredlab.core.domain.model.CalorieTarget
 import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
-import com.shredlab.core.domain.model.Mode
 import com.shredlab.core.domain.model.Muscle
 import com.shredlab.core.domain.model.Phase
 import com.shredlab.core.domain.model.RuleParameterOverrides
-import com.shredlab.core.domain.model.Sex
 import com.shredlab.core.domain.model.TargetReason
 import com.shredlab.core.domain.model.TargetStatus
 import com.shredlab.core.domain.model.UserId
 import com.shredlab.core.domain.model.UserProfile
 import com.shredlab.core.domain.model.WorkoutSession
+import com.shredlab.core.rules.Mode
+import com.shredlab.core.rules.Sex
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -96,7 +96,7 @@ class RoomRepositoriesTest {
     }
 
     @Test
-    fun `target comes back as saved, then is accepted`() = runTest {
+    fun `target comes back as saved, then is accepted or refused`() = runTest {
         val repository = RoomCalorieTargetRepository(room.database.calorieTargetDao(), user)
         val target = CalorieTarget(
             date = DAY,
@@ -113,10 +113,17 @@ class RoomRepositoriesTest {
         assertEquals(target.copy(id = id), repository.observeLatest().first())
         assertNull(repository.observeLatestAccepted().first())
 
-        repository.setStatus(id, TargetStatus.ACCEPTED)
+        repository.accept(id, DAY.plusDays(1))
+        val accepted =
+            target.copy(id = id, status = TargetStatus.ACCEPTED, decidedOn = DAY.plusDays(1))
+        assertEquals(accepted, repository.observeLatestAccepted().first())
+        assertEquals(accepted, repository.observeLatestDecided().first())
+
+        repository.refuse(id, DAY.plusDays(2))
+        assertNull(repository.observeLatestAccepted().first())
         assertEquals(
-            target.copy(id = id, status = TargetStatus.ACCEPTED),
-            repository.observeLatestAccepted().first(),
+            target.copy(id = id, status = TargetStatus.REJECTED, decidedOn = DAY.plusDays(2)),
+            repository.observeLatestDecided().first(),
         )
     }
 

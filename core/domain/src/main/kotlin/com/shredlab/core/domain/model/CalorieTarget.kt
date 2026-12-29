@@ -9,12 +9,15 @@ enum class TargetStatus { PROPOSED, ACCEPTED, REJECTED }
 data class CalorieTarget(
     /** 0 until the target is saved. */
     val id: Long = 0,
+    /** The day it was computed. */
     val date: LocalDate,
     val caloriesKcal: Int,
     val proteinG: Int,
     val fatG: Int,
     val carbsG: Int,
     val status: TargetStatus,
+    /** The day the user accepted or refused, null while proposed. May be later than [date]. */
+    val decidedOn: LocalDate? = null,
     val reason: TargetReason,
     val rulesVersion: Int,
     /** Every parameter used by the rules, default values included. */

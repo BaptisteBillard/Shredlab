@@ -84,10 +84,16 @@ internal class RoomCalorieTargetRepository @Inject constructor(
         dao.observeLatest(userId.value).map { it?.toDomain() }
 
     override fun observeLatestAccepted(): Flow<CalorieTarget?> =
-        dao.observeLatest(userId.value, TargetStatus.ACCEPTED).map { it?.toDomain() }
+        dao.observeLatestAccepted(userId.value).map { it?.toDomain() }
+
+    override fun observeLatestDecided(): Flow<CalorieTarget?> =
+        dao.observeLatestDecided(userId.value).map { it?.toDomain() }
 
     override suspend fun add(target: CalorieTarget): Long = dao.insert(target.toEntity(userId))
 
-    override suspend fun setStatus(id: Long, status: TargetStatus) =
-        dao.setStatus(userId.value, id, status)
+    override suspend fun accept(id: Long, on: LocalDate) =
+        dao.decide(userId.value, id, TargetStatus.ACCEPTED, on)
+
+    override suspend fun refuse(id: Long, on: LocalDate) =
+        dao.decide(userId.value, id, TargetStatus.REJECTED, on)
 }

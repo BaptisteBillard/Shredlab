@@ -7,11 +7,13 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
-import com.shredlab.core.domain.model.Mode
 import com.shredlab.core.domain.model.Muscle
-import com.shredlab.core.domain.model.Sex
 import com.shredlab.core.domain.model.TargetStatus
+import com.shredlab.core.rules.Mode
+import com.shredlab.core.rules.Sex
 import java.time.LocalDate
+
+// Enums are stored by name, those of core/rules included: renaming a value needs a migration.
 
 @Entity(tableName = "user_profile")
 data class UserProfileEntity(
@@ -102,6 +104,8 @@ data class CalorieTargetEntity(
     @ColumnInfo(name = "fat_g") val fatG: Int,
     @ColumnInfo(name = "carbs_g") val carbsG: Int,
     val status: TargetStatus,
+    /** Null while proposed. */
+    @ColumnInfo(name = "decided_on") val decidedOn: LocalDate?,
     /** JSON object. */
     val reason: ReasonJson,
     @ColumnInfo(name = "rules_version") val rulesVersion: Int,

@@ -1,9 +1,7 @@
 package com.shredlab.core.domain.model
 
+import com.shredlab.core.rules.Mode
 import java.time.LocalDate
-
-/** Enum names are stored in the database: renaming one needs a migration. */
-enum class Mode { CUTTING, REVERSE_DIET, MAINTENANCE, BULKING }
 
 /** A phase has no end date: it ends when the next one starts. */
 data class Phase(

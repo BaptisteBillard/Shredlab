@@ -1,9 +1,9 @@
 package com.shredlab.core.data.db
 
-import com.shredlab.core.domain.model.Mode
 import com.shredlab.core.domain.model.Muscle
-import com.shredlab.core.domain.model.Sex
 import com.shredlab.core.domain.model.TargetStatus
+import com.shredlab.core.rules.Mode
+import com.shredlab.core.rules.Sex
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -135,20 +135,38 @@ class DaosTest {
     @Test
     fun `accepted target stays the one to follow until another is accepted`() = runTest {
         val dao = room.database.calorieTargetDao()
-        val old = target(DAY, TargetStatus.ACCEPTED)
-        val new = target(DAY.plusDays(7), TargetStatus.PROPOSED)
-        val oldId = dao.insert(old)
-        val newId = dao.insert(new)
+        val oldId = dao.insert(target(DAY))
+        dao.decide(ME, oldId, TargetStatus.ACCEPTED, DAY)
+        val newId = dao.insert(target(DAY.plusDays(7)))
 
-        assertEquals(new.copy(id = newId), dao.observeLatest(ME).first())
-        assertEquals(old.copy(id = oldId), dao.observeLatest(ME, TargetStatus.ACCEPTED).first())
+        val old = target(DAY).copy(id = oldId, status = TargetStatus.ACCEPTED, decidedOn = DAY)
+        assertEquals(target(DAY.plusDays(7)).copy(id = newId), dao.observeLatest(ME).first())
+        assertEquals(old, dao.observeLatestAccepted(ME).first())
+        assertEquals(old, dao.observeLatestDecided(ME).first())
 
-        dao.setStatus(OTHER, newId, TargetStatus.ACCEPTED)
-        assertEquals(oldId, dao.observeLatest(ME, TargetStatus.ACCEPTED).first()?.id)
+        dao.decide(OTHER, newId, TargetStatus.ACCEPTED, DAY.plusDays(8))
+        assertEquals(oldId, dao.observeLatestAccepted(ME).first()?.id)
 
-        dao.setStatus(ME, newId, TargetStatus.ACCEPTED)
-        assertEquals(newId, dao.observeLatest(ME, TargetStatus.ACCEPTED).first()?.id)
+        dao.decide(ME, newId, TargetStatus.ACCEPTED, DAY.plusDays(8))
+        assertEquals(newId, dao.observeLatestAccepted(ME).first()?.id)
         assertNull(dao.observeLatest(OTHER).first())
+    }
+
+    @Test
+    fun `refusing keeps the old target and records the day of the refusal`() = runTest {
+        val dao = room.database.calorieTargetDao()
+        assertNull(dao.observeLatestDecided(ME).first())
+        val oldId = dao.insert(target(DAY))
+        dao.decide(ME, oldId, TargetStatus.ACCEPTED, DAY)
+        val refusedId = dao.insert(target(DAY.plusDays(5)))
+
+        // Answered two days after the proposal.
+        dao.decide(ME, refusedId, TargetStatus.REJECTED, DAY.plusDays(7))
+
+        assertEquals(oldId, dao.observeLatestAccepted(ME).first()?.id)
+        val decided = dao.observeLatestDecided(ME).first()
+        assertEquals(refusedId, decided?.id)
+        assertEquals(DAY.plusDays(7), decided?.decidedOn)
     }
 
     private suspend fun day(dao: DailyMetricsDao) = dao.observe(ME, DAY, DAY).first().single()
@@ -168,7 +186,7 @@ class DaosTest {
 
     private fun phase(mode: Mode, start: LocalDate) = PhaseEntity(0, ME, mode, start, null, null)
 
-    private fun target(date: LocalDate, status: TargetStatus) = CalorieTargetEntity(
+    private fun target(date: LocalDate) = CalorieTargetEntity(
         id = 0,
         userId = ME,
         date = date,
@@ -176,7 +194,8 @@ class DaosTest {
         proteinG = 100,
         fatG = 50,
         carbsG = 287,
-        status = status,
+        status = TargetStatus.PROPOSED,
+        decidedOn = null,
         reason = ReasonJson("SITUATION", setOf("NOTE")),
         rulesVersion = 1,
         ruleParameters = mapOf("a" to 1.5),

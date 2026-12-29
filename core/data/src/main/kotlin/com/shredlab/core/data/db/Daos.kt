@@ -94,14 +94,23 @@ interface CalorieTargetDao {
     fun observeLatest(userId: String): Flow<CalorieTargetEntity?>
 
     @Query(
-        "SELECT * FROM calorie_target WHERE user_id = :userId AND status = :status " +
-            "ORDER BY date DESC, id DESC LIMIT 1",
+        "SELECT * FROM calorie_target WHERE user_id = :userId AND status = 'ACCEPTED' " +
+            "ORDER BY decided_on DESC, id DESC LIMIT 1",
     )
-    fun observeLatest(userId: String, status: TargetStatus): Flow<CalorieTargetEntity?>
+    fun observeLatestAccepted(userId: String): Flow<CalorieTargetEntity?>
+
+    @Query(
+        "SELECT * FROM calorie_target WHERE user_id = :userId AND decided_on IS NOT NULL " +
+            "ORDER BY decided_on DESC, id DESC LIMIT 1",
+    )
+    fun observeLatestDecided(userId: String): Flow<CalorieTargetEntity?>
 
     @Insert
     suspend fun insert(target: CalorieTargetEntity): Long
 
-    @Query("UPDATE calorie_target SET status = :status WHERE user_id = :userId AND id = :id")
-    suspend fun setStatus(userId: String, id: Long, status: TargetStatus)
+    @Query(
+        "UPDATE calorie_target SET status = :status, decided_on = :on " +
+            "WHERE user_id = :userId AND id = :id",
+    )
+    suspend fun decide(userId: String, id: Long, status: TargetStatus, on: LocalDate)
 }

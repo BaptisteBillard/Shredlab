@@ -4,7 +4,6 @@ import com.shredlab.core.domain.model.CalorieTarget
 import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Phase
-import com.shredlab.core.domain.model.TargetStatus
 import com.shredlab.core.domain.model.UserProfile
 import com.shredlab.core.domain.model.WorkoutSession
 import java.time.LocalDate
@@ -57,11 +56,16 @@ interface CalorieTargetRepository {
     /** The most recent target, whatever its status. */
     fun observeLatest(): Flow<CalorieTarget?>
 
-    /** The most recent accepted target: the one to follow. */
+    /** The target accepted last: the one to follow. */
     fun observeLatestAccepted(): Flow<CalorieTarget?>
+
+    /** The target accepted or refused last: the delay before the next proposal starts there. */
+    fun observeLatestDecided(): Flow<CalorieTarget?>
 
     /** Returns the id of the new target. */
     suspend fun add(target: CalorieTarget): Long
 
-    suspend fun setStatus(id: Long, status: TargetStatus)
+    suspend fun accept(id: Long, on: LocalDate)
+
+    suspend fun refuse(id: Long, on: LocalDate)
 }

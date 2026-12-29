@@ -17,8 +17,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":core:rules"))
-
+    api(project(":core:rules"))
     api(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
