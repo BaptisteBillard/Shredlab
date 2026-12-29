@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    `java-library`
 }
 
 java {
@@ -17,4 +18,8 @@ kotlin {
 
 dependencies {
     implementation(project(":core:rules"))
+
+    api(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.junit)
 }
