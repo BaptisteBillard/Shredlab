@@ -1,82 +1,192 @@
 # Shredlab : plan de la V1
 
-Ce plan découpe `docs/SPEC.md` en 31 petites PR. Une ligne = une issue = une PR.
-Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Seule une question encore ouverte bloque sa PR. Le numéro 22 n'est plus utilisé.
+Ce plan découpe `docs/SPEC.md` en 12 PR. Une section = une issue = une PR.
+Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Seule une question encore ouverte bloque sa PR.
 
 ## Principes de découpage
-- **La sèche d'abord.** L'application est utilisable de bout en bout dès la PR 21, avec un seul mode. Les autres modes s'ajoutent ensuite, un par PR.
-- **Les règles avant les écrans.** `core/rules` ne dépend d'aucun autre module. `core/domain` l'appelle et fait la conversion avec les données stockées.
-- **Chaque PR de règle ajoute ses propres valeurs** au fichier unique des paramètres par défaut, avec ses tests aux limites.
-- **Un composant par décision.** Les composants listés dans « Décisions provisoires » de la spécification ont chacun leur interface, leur fichier et leurs tests. Un seul fichier les assemble.
+- **`core/rules` à part.** Les règles sont livrées dans trois PR dédiées (02, 03, 10), qui ne modifient que ce module et ses tests. Les autres PR appellent les règles sans en contenir.
+- **La sèche d'abord.** L'application est utilisable de bout en bout dès la PR 08, avec un seul mode.
+- **Un composant par décision.** Les composants listés dans « Décisions provisoires » de la spécification ont chacun leur interface, leur fichier et leurs tests aux limites. Un seul fichier les assemble, un seul contient les valeurs par défaut.
 - **Un mode n'est proposé à l'écran que lorsque sa règle existe.**
+- **Des commits séparés.** Dans chaque PR, un commit par point de la liste « Contenu », pour garder une relecture facile.
 - **Critère commun à toutes les PR :** `./gradlew lintDevDebug test assembleDevDebug` passe, et aucune donnée de santé réelle n'apparaît dans les tests ou les logs.
 
-## Découpage
+## Vue d'ensemble
+| PR | Titre | Dépend de | Question ouverte |
+| --- | --- | --- | --- |
+| 01 | Socle du projet | – | – |
+| 02 | Règles communes (`core/rules`) | 01 | – |
+| 03 | Règles de la sèche (`core/rules`) | 02 | – |
+| 04 | Base de données | 01 | – |
+| 05 | Source de santé (`core/health`) | 01 | – |
+| 06 | Synchronisation et écran Connexion santé | 04, 05 | – |
+| 07 | Profil, démarrage de la sèche et bilan | 03, 06 | – |
+| 08 | Écran Aujourd'hui | 07 | – |
+| 09 | Séances | 08 | Q15 |
+| 10 | Règles des autres modes (`core/rules`) | 03 | – |
+| 11 | Autres modes et réglages des règles | 09, 10 | Q22 |
+| 12 | Évolution, export et version finale | 11 | Q23, Q24 |
 
-### A. Socle
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 01 | Projet Gradle : modules `app`, `core/rules`, `core/domain`, `core/data`, `core/health`, catalogue de versions, Hilt, flavors `dev`, `staging`, `prod`, écran vide | Les trois commandes passent ; les trois flavors s'installent côte à côte | – | Q1, Q2 |
-| 02 | Intégration continue : les trois commandes à chaque PR (mise en place initiale de `.github/`) | L'exécution est verte sur la PR | 01 | – |
-| 03 | Thème Material 3 et navigation vers les cinq écrans, encore vides | Chaque écran est accessible, retour compris | 01 | – |
+**Jalon 1, après la PR 08 :** sèche utilisable, bilan hebdomadaire expliqué.
 
-### B. Règles communes (`core/rules`)
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 04 | Types d'entrée et de sortie, raison de la cible, version des règles, fichier des paramètres par défaut, point d'assemblage des composants | Tests des types ; un composant se remplace par un faux dans un test ; le module n'a aucune dépendance Android | 01 | – |
-| 05 | Poids tendance et rythme observé | 2 et 3 pesées sur 5 jours, jours manquants, historique trop court | 04 | Q9 |
-| 06 | Journée complète et dépense estimée, en deux composants | Journée en cours exclue, correction manuelle prioritaire, 9 et 10 jours complets sur 14, poids en hausse et en baisse | 05 | Q7, Q8 |
-| 07 | Cible brute, plancher Mifflin-St Jeor, limite de 200 kcal par bilan | Homme et femme, limite dans les deux sens, plancher prioritaire | 06 | Q10 |
-| 08 | Répartition en macros | Le total retombe sur la cible, à l'arrondi près ; glucides jamais négatifs | 07 | Q11 |
-| 09 | Conditions du bilan : tous les 7 jours, 14 premiers jours d'un mode, données manquantes | Jours 6, 7, 13 et 14 ; une raison distincte par blocage | 04 | Q12 |
+**Jalon 2, après la PR 11 :** les quatre modes et tous les réglages.
 
-### C. Données et santé
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 10 | Schéma Room version 1 : les six tables, avec identifiant utilisateur partout, DAO, export du schéma | Tests des DAO ; schéma JSON versionné, base des futurs tests de migration | 01 | Q2, Q4, Q5 |
-| 11 | Dépôts et conversions vers `core/domain`, paramètres modifiés lus dans `user_profile` | Un paramètre absent prend sa valeur par défaut | 04, 10 | – |
-| 12 | Interface `HealthSource` et implémentation factice, déterministe, avec scénarios (sèche normale, données manquantes, perte rapide) | Tests des scénarios ; `dev` fonctionne sans Health Connect | 01 | – |
-| 13 | Health Connect : disponibilité, trois permissions de lecture, écran de justification exigé par Android | Absent, à mettre à jour, permission refusée ou partielle | 12 | Q3 |
-| 14 | Health Connect : lecture nutrition, pas agrégés, première pesée du jour | Essai sur téléphone avec Yazio ; regroupement par jour, fuseau et changement d'heure, pagination | 13 | Q6 |
-| 15 | Synchronisation vers `daily_metrics`, correction manuelle d'une journée, date de dernière synchronisation | Relancer ne crée pas de doublon ; une correction ou suppression à la source est reprise | 11, 12 | Q3, Q7 |
-| 16 | Écran Connexion santé | Tous les états de la PR 13, synchronisation manuelle | 03, 13, 15 | – |
+**Jalon 3, après la PR 12 :** V1 terminée.
 
-### D. Parcours sèche
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 17 | Réglages : taille, date de naissance, sexe | Saisie invalide refusée ; valeurs conservées après redémarrage | 03, 11 | – |
-| 18 | Démarrer la sèche : rythme visé, poids de référence, cible de départ | La phase et la cible sont enregistrées avec raison, version et paramètres | 07, 08, 15, 17 | Q8, Q10 |
-| 19 | Règle sèche selon le rythme : garder, baisser, remonter | Tests à chaque seuil du tableau | 07, 09 | Q13, Q14 |
-| 20 | Cas d'usage du bilan : rassemble les données, appelle la règle, enregistre le résultat | Rejouer un bilan ne crée pas de doublon ; données insuffisantes expliquées | 18, 19 | Q4 |
-| 21 | Écran Aujourd'hui, avec accepter ou garder l'ancienne cible | États complet, sans phase, données manquantes, jamais synchronisé | 16, 20 | Q4 |
+Les PR 02, 04 et 05 peuvent avancer en parallèle après la PR 01.
 
-**Jalon 1 :** sèche utilisable, bilan hebdomadaire expliqué.
+## Détail
 
-### E. Séances et alertes
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 23 | Écran Ajouter une séance et son enregistrement | Séries par muscle, ressenti de 1 à 10, commentaire facultatif | 03, 11 | Q15 |
-| 24 | Alertes sèche : pas, ressenti, volume | Chaque alerte seule, puis combinées ; données d'alerte absentes | 20, 23 | Q16, Q17 |
+### 01. Socle du projet
+Dépend de : –
 
-### F. Autres modes
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 25 | Maintien : règle, choix du mode, suggestion de pause au plancher ou sur alerte | Écart de 1 % dans les deux sens ; aucun changement de mode sans action | 20, 24 | Q10, Q18 |
-| 26 | Reverse diet : règle, choix du mode, retour direct au maintien | Hausse sous et au-dessus de 0,25 % ; fin du mode | 25 | Q10, Q12, Q19, Q20 |
-| 27 | Prise de masse : règle, choix du mode | Trop lent, proche, au-dessus du maximum | 25 | Q21 |
+**Contenu**
+- Projet Gradle : modules `app`, `core/rules`, `core/domain`, `core/data`, `core/health`, catalogue de versions, Hilt, flavors `dev`, `staging`, `prod`.
+- Intégration continue : les trois commandes à chaque PR (mise en place initiale de `.github/`).
+- Thème Material 3 et navigation vers les cinq écrans, encore vides.
 
-**Jalon 2 :** les quatre modes sont disponibles.
+**Vérification**
+- L'intégration continue est verte sur la PR.
+- Les trois flavors s'installent côte à côte ; chaque écran est accessible, retour compris.
+- `core/rules` est un module Kotlin pur, sans dépendance Android.
 
-### G. Finitions
-| PR | Contenu | Vérification | Dépend de | Questions |
-| --- | --- | --- | --- | --- |
-| 28 | Réglages : tous les paramètres des règles, retour aux valeurs par défaut | Bornes de saisie ; les cibles passées gardent leurs anciens paramètres | 17, 27 | Q22 |
-| 29 | Évolution : courbes de poids, calories, pas (Vico) | Aucune donnée, jours manquants, longue période | 03, 15 | – |
-| 30 | Évolution : courbes de volume et de ressenti | Aucune séance, plusieurs séances le même jour | 23, 29 | – |
-| 31 | Export de la base vers un fichier choisi par l'utilisateur | Le fichier se relit ; annulation et manque de place gérés | 10, 17 | Q23 |
-| 32 | Recette sur téléphone en `staging`, corrections mineures, version `prod` | Liste de recette suivie avec Health Connect réel | Toutes | Q24 |
+### 02. Règles communes (`core/rules`)
+Dépend de : 01
 
-**Jalon 3 :** V1 terminée.
+**Contenu**
+- Types d'entrée et de sortie, raison de la cible, version des règles, fichier des paramètres par défaut, point d'assemblage.
+- Tendance et dépense : `DayCompletenessRule`, `WeightTrendEstimator`, `ExpenditureEstimator`.
+- Cible et macros : formule de la cible, plancher Mifflin-St Jeor, `TargetLimiter`, `MacroSplitter`.
+- Conditions du bilan : `ReviewSchedule`.
+
+**Vérification**
+- Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours complets sur 14, jours 6, 7, 13 et 14.
+- Journée en cours exclue, correction manuelle prioritaire, une raison distincte par blocage.
+- Plancher homme et femme, prioritaire sur la limite de 200 kcal ; glucides jamais négatifs ; total des macros égal à la cible, à l'arrondi près.
+- Un composant se remplace par un faux dans un test.
+
+### 03. Règles de la sèche (`core/rules`)
+Dépend de : 02
+
+**Contenu**
+- `CuttingRule` : garder, baisser, remonter selon le rythme.
+- `CuttingAlerts` : pas, ressenti, volume.
+- `CuttingPriority` : ordre des situations.
+
+**Vérification**
+- Tests à chaque seuil du tableau, zone de 0,85 % à 1 % comprise.
+- Chaque alerte seule, puis combinées ; données d'alerte absentes.
+- Contradiction entre tableau et formule : calories gardées, avec explication.
+
+### 04. Base de données
+Dépend de : 01
+
+**Contenu**
+- Schéma Room version 1 : les six tables, avec identifiant utilisateur partout, DAO, export du schéma.
+- Dépôts et conversions vers `core/domain`, paramètres modifiés lus dans `user_profile`.
+
+**Vérification**
+- Tests des DAO ; schéma JSON versionné, base des futurs tests de migration.
+- Un paramètre absent prend sa valeur par défaut.
+
+### 05. Source de santé (`core/health`)
+Dépend de : 01
+
+**Contenu**
+- Interface `HealthSource` et implémentation factice, avec scénarios (sèche normale, données manquantes, perte rapide).
+- Health Connect : disponibilité, trois permissions de lecture, écran de justification exigé par Android.
+- Health Connect : lecture de la nutrition, des pas agrégés et de la première pesée du jour.
+
+**Vérification**
+- `dev` fonctionne sans Health Connect.
+- Health Connect absent ou à mettre à jour, permission refusée ou partielle.
+- Regroupement par jour, fuseau et changement d'heure, pagination.
+- Essai sur téléphone avec Yazio : calories et macros bien lues.
+
+### 06. Synchronisation et écran Connexion santé
+Dépend de : 04, 05
+
+**Contenu**
+- Synchronisation vers `daily_metrics` à l'ouverture et à la demande, date de dernière synchronisation.
+- Écran Connexion santé.
+- Correction manuelle d'une journée complète.
+
+**Vérification**
+- Relancer ne crée pas de doublon ; une correction ou suppression à la source est reprise.
+- L'écran couvre tous les états de Health Connect prévus à la PR 05.
+
+### 07. Profil, démarrage de la sèche et bilan
+Dépend de : 03, 06
+
+**Contenu**
+- Réglages : taille, date de naissance, sexe, rythme visé.
+- Démarrer la sèche : rythme visé, poids de référence, cible de départ.
+- Cas d'usage du bilan : rassemble les données, appelle les règles, enregistre la proposition.
+
+**Vérification**
+- Saisie invalide refusée ; valeurs conservées après redémarrage.
+- Chaque cible est enregistrée avec raison, version des règles et paramètres.
+- Rejouer un bilan ne crée pas de doublon ; données insuffisantes expliquées.
+
+### 08. Écran Aujourd'hui
+Dépend de : 07
+
+**Contenu**
+- Cible et macros, consommé, pas, poids et tendance, date du prochain bilan, raison de la cible.
+- Accepter la cible proposée ou garder l'ancienne.
+
+**Vérification**
+- États complet, sans phase, données manquantes, jamais synchronisé.
+- Accepter et refuser mettent à jour le statut de la cible.
+
+### 09. Séances
+Dépend de : 08
+
+**Contenu**
+- Écran Ajouter une séance : date, séries par muscle, ressenti, commentaire.
+- Ressenti et volume transmis au bilan, alertes affichées.
+
+**Vérification**
+- Ressenti limité de 1 à 10, commentaire facultatif.
+- Une baisse de ressenti ou de volume bloque bien une baisse de calories, de la saisie à l'écran Aujourd'hui.
+
+### 10. Règles des autres modes (`core/rules`)
+Dépend de : 03
+
+**Contenu**
+- `MaintenanceRule`.
+- `StableWeightRule` et `ReverseDietRule`, retour direct au maintien compris.
+- `BulkingRule`.
+
+**Vérification**
+- Maintien : écart de 1 % dans les deux sens.
+- Reverse diet : hausse sous et au-dessus de 0,25 % ; fin du mode ; aucun blocage pendant les 14 premiers jours.
+- Prise de masse : trop lent, proche, au-dessus du maximum.
+
+### 11. Autres modes et réglages des règles
+Dépend de : 09, 10
+
+**Contenu**
+- Choix entre les quatre modes, cible de départ de chacun.
+- Suggestions : pause au maintien au plancher ou sur alerte, passage au maintien en fin de reverse diet.
+- Réglages : tous les paramètres des règles, retour aux valeurs par défaut.
+
+**Vérification**
+- Aucun changement de mode sans action de l'utilisateur.
+- Bornes de saisie ; les cibles passées gardent leurs anciens paramètres.
+
+### 12. Évolution, export et version finale
+Dépend de : 11
+
+**Contenu**
+- Écran Évolution : courbes de poids, calories, pas, volume et ressenti (Vico).
+- Export de la base vers un fichier choisi par l'utilisateur.
+- Recette sur téléphone en `staging`, corrections mineures, version `prod`.
+
+**Vérification**
+- Aucune donnée, jours manquants, longue période, plusieurs séances le même jour.
+- Le fichier exporté se relit ; annulation et manque de place gérés.
+- Liste de recette suivie avec Health Connect réel.
 
 ## Hors V1
 Import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les notifications ne figurent pas dans la spécification et ne sont donc pas prévues.
@@ -88,7 +198,7 @@ Import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les
 | --- | --- |
 | Q1. Nom de la spécification | Renommée en `docs/SPEC.md` |
 | Q2. Dépendances ajoutées | Acceptées : Navigation Compose, KSP, kotlinx.serialization, JUnit, coroutines-test, Room testing, Robolectric |
-| Q3. Permissions santé | Trois lectures seulement, synchronisation à l'ouverture. L'ancienne PR 22 est supprimée |
+| Q3. Permissions santé | Trois lectures seulement, synchronisation à l'ouverture et à la demande |
 | Q4. Validation de la cible | L'utilisateur accepte ou garde l'ancienne |
 | Q5. Poids visé et fin de phase | Non enregistrés : l'utilisateur juge et change de mode |
 | Q6. Source de nutrition | Yazio, via Health Connect |
@@ -113,7 +223,7 @@ L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature qua
 | Q21. Prise de masse | `BulkingRule` |
 
 ### Encore ouvertes
-Aucune ne bloque avant la PR 23. Répondre « OK » suffit pour retenir la proposition.
+Aucune ne bloque avant la PR 09. Répondre « OK » suffit pour retenir la proposition.
 - **Q15. Séances.** Plusieurs séances le même jour sont-elles possibles ? Peut-on modifier ou supprimer une séance ? *Proposition : oui aux deux.*
 - **Q22. Bornes des paramètres.** Peut-on tout régler librement, y compris désactiver le plancher ? *Proposition : des bornes raisonnables pour chaque valeur ; le plancher n'est pas désactivable.*
 - **Q23. Export.** Quel format, et faut-il un import ? *Proposition : une copie du fichier SQLite, sans import en V1. La sauvegarde automatique Android est désactivée pour que les données de santé ne quittent pas le téléphone.*

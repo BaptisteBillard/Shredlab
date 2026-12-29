@@ -76,6 +76,12 @@ Hausse visée : 0,25 % du poids par semaine, maximum 0,5 %. Trop lent : ajouter.
 ## Composant des règles
 `core/rules` reçoit les données et les paramètres, renvoie une cible et sa raison. Il ne connaît ni l'écran, ni la base, ni Health Connect. Chaque règle est une classe distincte. Toutes les valeurs ci-dessus sont des paramètres : valeurs par défaut dans un seul fichier, modifications de l'utilisateur dans `user_profile`.
 
+`core/rules` reste un module à part :
+- Kotlin pur, sans dépendance vers un autre module du projet.
+- Développé dans des PR dédiées, qui ne touchent ni aux écrans, ni à la base, ni à Health Connect.
+- Chaque composant a ses tests unitaires, à chaque seuil et avec des données manquantes.
+- Aucun calcul de cible ailleurs : les autres modules appellent les règles et affichent leur résultat.
+
 ## Modèle de données
 | Table | Champs principaux |
 | --- | --- |
