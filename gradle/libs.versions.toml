@@ -1,0 +1,35 @@
+[versions]
+# compileSdk stays at 36 (docs/SPEC.md): newer Compose BOM and Navigation releases require 37.
+compileSdk = "36"
+targetSdk = "36"
+minSdk = "28"
+
+agp = "9.5.3"
+# Hilt 2.61 cannot read Kotlin 2.5 metadata.
+kotlin = "2.4.21"
+ksp = "2.3.16"
+hilt = "2.61"
+composeBom = "2026.06.01"
+activityCompose = "1.13.1"
+navigationCompose = "2.9.8"
+junit = "4.13.2"
+robolectric = "4.18.1"
+
+[libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

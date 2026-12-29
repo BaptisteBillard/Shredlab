@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_title">Aujourd’hui</string>
+    <string name="today_label">Aujourd’hui</string>
+    <string name="add_workout_title">Ajouter une séance</string>
+    <string name="add_workout_label">Séance</string>
+    <string name="progress_title">Évolution</string>
+    <string name="progress_label">Évolution</string>
+    <string name="health_title">Connexion santé</string>
+    <string name="health_label">Santé</string>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_label">Réglages</string>
+</resources>
