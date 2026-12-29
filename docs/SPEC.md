@@ -48,9 +48,11 @@ Au bilan, l'application propose une cible ; l'utilisateur l'accepte ou garde l'a
 3. Dépense estimée : calories moyennes − (évolution de la tendance en kg × 7700 ÷ 14). Au moins 10 jours de nutrition complets sur 14.
 4. Cible : dépense estimée + (variation visée en kg par semaine × 7700 ÷ 7), négative en sèche, positive en prise de masse.
 5. Variation limitée à 200 kcal par bilan. Jamais sous le plancher de sécurité.
-6. Sèche et prise de masse : au début du mode, la cible bouge aussitôt de 200 kcal par rapport à la précédente (la formule du point 4 ne sert que s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
+6. Sèche et prise de masse : au début du mode, l'application propose aussitôt de bouger la cible de 200 kcal par rapport à la précédente (la formule du point 4 ne sert que s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
 7. Reverse diet : bilan tous les 7 jours. Maintien : bilan tous les 7 jours, aucun changement pendant les 14 premiers jours.
 8. Aucun changement si les données manquent, ou si la cible n'a pas été respectée : au moins 4 des 5 derniers jours terminés à ± 5 % de la cible en calories.
+
+Aucune variation de la cible ne s'applique sans la validation de l'utilisateur, y compris au début d'un mode. S'il refuse, l'ancienne cible reste et le délai avant la proposition suivante repart du jour du refus.
 
 Poids stabilisé : droite ajustée sur les pesées des 5 derniers jours (au moins 3), en écartant celles à plus de 1 kg de la droite tracée avec les autres ; le poids est stabilisé si la droite varie de moins de 0,25 kg par semaine. Le seuil et le nombre de jours sont des paramètres.
 

@@ -5,8 +5,8 @@ import java.time.LocalDate
 /** Tells whether the target may be reviewed today and, if not, why. */
 interface ReviewSchedule {
     /**
-     * The day a phase starts is day 0. [lastChange] is the last target change in cutting and
-     * bulking, the last review otherwise, and null when there is none yet.
+     * The day a phase starts is day 0. [lastChange] is the last proposal the user accepted or
+     * refused in cutting and bulking, the last review otherwise, and null when there is none yet.
      * [missingData] is what the estimates needed by the review lack, empty when they are available.
      */
     fun check(
