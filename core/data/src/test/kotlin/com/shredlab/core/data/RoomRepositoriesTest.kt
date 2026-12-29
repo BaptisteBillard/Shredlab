@@ -1,0 +1,126 @@
+package com.shredlab.core.data
+
+import com.shredlab.core.data.db.InMemoryDatabase
+import com.shredlab.core.domain.model.CalorieTarget
+import com.shredlab.core.domain.model.DailyHealthData
+import com.shredlab.core.domain.model.DailyMetrics
+import com.shredlab.core.domain.model.Mode
+import com.shredlab.core.domain.model.Muscle
+import com.shredlab.core.domain.model.Phase
+import com.shredlab.core.domain.model.RuleParameterOverrides
+import com.shredlab.core.domain.model.Sex
+import com.shredlab.core.domain.model.TargetReason
+import com.shredlab.core.domain.model.TargetStatus
+import com.shredlab.core.domain.model.UserId
+import com.shredlab.core.domain.model.UserProfile
+import com.shredlab.core.domain.model.WorkoutSession
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** Every field has its own value, so that two swapped columns fail. All values are made up. */
+@RunWith(RobolectricTestRunner::class)
+class RoomRepositoriesTest {
+    @get:Rule
+    val room = InMemoryDatabase()
+
+    private val user = UserId("me")
+
+    @Test
+    fun `profile is empty, then comes back as saved`() = runTest {
+        val repository = RoomUserProfileRepository(room.database.userProfileDao(), user)
+        assertEquals(UserProfile(), repository.observe().first())
+
+        val profile = UserProfile(
+            heightCm = 170.5,
+            birthDate = LocalDate.of(1990, 2, 3),
+            sex = Sex.MALE,
+            parameterOverrides = RuleParameterOverrides(mapOf("changed" to 0.5)),
+        )
+        repository.save(profile)
+
+        val read = repository.observe().first()
+        assertEquals(profile, read)
+        assertEquals(
+            mapOf("changed" to 0.5, "untouched" to 2.0),
+            read.parameterOverrides.resolve(mapOf("changed" to 1.0, "untouched" to 2.0)),
+        )
+    }
+
+    @Test
+    fun `daily metrics come back as saved`() = runTest {
+        val repository = RoomDailyMetricsRepository(room.database.dailyMetricsDao(), user)
+        val health = DailyHealthData(DAY, 2000.0, 101.0, 52.0, 203.0, 9004, 70.5)
+        repository.saveHealthData(listOf(health))
+        repository.setCompleteOverride(DAY, false)
+
+        assertEquals(listOf(DailyMetrics(health, false)), repository.observe(DAY, DAY).first())
+    }
+
+    @Test
+    fun `session comes back as saved, then is deleted`() = runTest {
+        val repository = RoomWorkoutSessionRepository(room.database.workoutSessionDao(), user)
+        val session = WorkoutSession(
+            date = DAY,
+            feeling = 7,
+            comment = "test",
+            setsByMuscle = Muscle.entries.associateWith { it.ordinal + 1 },
+        )
+        val id = repository.save(session)
+        assertEquals(session.copy(id = id), repository.get(id))
+        assertEquals(listOf(session.copy(id = id)), repository.observe(DAY, DAY).first())
+
+        repository.delete(id)
+        assertNull(repository.get(id))
+    }
+
+    @Test
+    fun `phase comes back as saved`() = runTest {
+        val repository = RoomPhaseRepository(room.database.phaseDao(), user)
+        val phase = Phase(
+            mode = Mode.CUTTING,
+            startDate = DAY,
+            aimedPercentPerWeek = -0.5,
+            referenceWeightKg = 70.5,
+        )
+        val id = repository.start(phase)
+
+        assertEquals(phase.copy(id = id), repository.observeCurrent().first())
+        assertEquals(listOf(phase.copy(id = id)), repository.observeAll().first())
+    }
+
+    @Test
+    fun `target comes back as saved, then is accepted`() = runTest {
+        val repository = RoomCalorieTargetRepository(room.database.calorieTargetDao(), user)
+        val target = CalorieTarget(
+            date = DAY,
+            caloriesKcal = 2000,
+            proteinG = 101,
+            fatG = 52,
+            carbsG = 203,
+            status = TargetStatus.PROPOSED,
+            reason = TargetReason("SITUATION", setOf("NOTE_1", "NOTE_2")),
+            rulesVersion = 4,
+            parameters = mapOf("a" to 1.5, "b" to -2.0),
+        )
+        val id = repository.add(target)
+        assertEquals(target.copy(id = id), repository.observeLatest().first())
+        assertNull(repository.observeLatestAccepted().first())
+
+        repository.setStatus(id, TargetStatus.ACCEPTED)
+        assertEquals(
+            target.copy(id = id, status = TargetStatus.ACCEPTED),
+            repository.observeLatestAccepted().first(),
+        )
+    }
+
+    private companion object {
+        val DAY: LocalDate = LocalDate.of(2026, 1, 15)
+    }
+}
