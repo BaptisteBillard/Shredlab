@@ -1,7 +1,7 @@
 # Shredlab : plan de la V1
 
 Ce plan découpe `docs/SPEC.md` en 12 PR. Une section = une issue = une PR.
-Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Seule une question encore ouverte bloque sa PR.
+Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Aucune question n'est ouverte à ce jour.
 
 ## Principes de découpage
 - **`core/rules` à part.** Les règles sont livrées dans trois PR dédiées (02, 03, 10), qui ne modifient que ce module et ses tests. Les autres PR appellent les règles sans en contenir.
@@ -12,20 +12,20 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 - **Critère commun à toutes les PR :** `./gradlew lintDevDebug test assembleDevDebug` passe, et aucune donnée de santé réelle n'apparaît dans les tests ou les logs.
 
 ## Vue d'ensemble
-| PR | Titre | Dépend de | Question ouverte |
-| --- | --- | --- | --- |
-| 01 | Socle du projet | – | – |
-| 02 | Règles communes (`core/rules`) | 01 | – |
-| 03 | Règles de la sèche (`core/rules`) | 02 | – |
-| 04 | Base de données | 01 | – |
-| 05 | Source de santé (`core/health`) | 01 | – |
-| 06 | Synchronisation et écran Connexion santé | 04, 05 | – |
-| 07 | Profil, démarrage de la sèche et bilan | 03, 06 | – |
-| 08 | Écran Aujourd'hui | 07 | – |
-| 09 | Séances | 08 | Q15 |
-| 10 | Règles des autres modes (`core/rules`) | 03 | – |
-| 11 | Autres modes et réglages des règles | 09, 10 | Q22 |
-| 12 | Évolution, export et version finale | 11 | Q23, Q24 |
+| PR | Titre | Dépend de |
+| --- | --- | --- |
+| 01 | Socle du projet | – |
+| 02 | Règles communes (`core/rules`) | 01 |
+| 03 | Règles de la sèche (`core/rules`) | 02 |
+| 04 | Base de données | 01 |
+| 05 | Source de santé (`core/health`) | 01 |
+| 06 | Synchronisation et écran Connexion santé | 04, 05 |
+| 07 | Profil, démarrage de la sèche et bilan | 03, 06 |
+| 08 | Écran Aujourd'hui | 07 |
+| 09 | Séances | 08 |
+| 10 | Règles des autres modes (`core/rules`) | 03 |
+| 11 | Autres modes et réglages des règles | 09, 10 |
+| 12 | Évolution, export et version finale | 11 |
 
 **Jalon 1, après la PR 08 :** sèche utilisable, bilan hebdomadaire expliqué.
 
@@ -144,10 +144,11 @@ Dépend de : 08
 
 **Contenu**
 - Écran Ajouter une séance : date, séries par muscle, ressenti, commentaire.
+- Modification et suppression d'une séance.
 - Ressenti et volume transmis au bilan, alertes affichées.
 
 **Vérification**
-- Ressenti limité de 1 à 10, commentaire facultatif.
+- Ressenti limité de 1 à 10, commentaire facultatif, plusieurs séances le même jour.
 - Une baisse de ressenti ou de volume bloque bien une baisse de calories, de la saisie à l'écran Aujourd'hui.
 
 ### 10. Règles des autres modes (`core/rules`)
@@ -173,15 +174,15 @@ Dépend de : 09, 10
 
 **Vérification**
 - Aucun changement de mode sans action de l'utilisateur.
-- Bornes de saisie ; les cibles passées gardent leurs anciens paramètres.
+- Bornes de saisie, plancher non désactivable ; les cibles passées gardent leurs anciens paramètres.
 
 ### 12. Évolution, export et version finale
 Dépend de : 11
 
 **Contenu**
 - Écran Évolution : courbes de poids, calories, pas, volume et ressenti (Vico).
-- Export de la base vers un fichier choisi par l'utilisateur.
-- Recette sur téléphone en `staging`, corrections mineures, version `prod`.
+- Export : copie du fichier SQLite vers un emplacement choisi par l'utilisateur, sans import.
+- Recette sur téléphone en `staging`, corrections mineures, version `prod` en APK signé, clé hors du dépôt.
 
 **Vérification**
 - Aucune donnée, jours manquants, longue période, plusieurs séances le même jour.
@@ -202,6 +203,10 @@ Import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les
 | Q4. Validation de la cible | L'utilisateur accepte ou garde l'ancienne |
 | Q5. Poids visé et fin de phase | Non enregistrés : l'utilisateur juge et change de mode |
 | Q6. Source de nutrition | Yazio, via Health Connect |
+| Q15. Séances | Plusieurs par jour possibles, modifiables et supprimables |
+| Q22. Bornes des paramètres | Tout est réglable dans des bornes raisonnables ; plancher non désactivable |
+| Q23. Export | Copie du fichier SQLite, sans import ; sauvegarde automatique Android désactivée |
+| Q24. Installation | APK installé directement, clé de signature hors du dépôt |
 
 ### Décisions provisoires
 L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature quand elle existe, et faciles à modifier. Le détail est dans « Décisions provisoires » de `docs/SPEC.md`.
@@ -221,10 +226,3 @@ L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature qua
 | Q19. Poids stable | `StableWeightRule` |
 | Q20. Zones non couvertes en reverse diet | `ReverseDietRule` |
 | Q21. Prise de masse | `BulkingRule` |
-
-### Encore ouvertes
-Aucune ne bloque avant la PR 09. Répondre « OK » suffit pour retenir la proposition.
-- **Q15. Séances.** Plusieurs séances le même jour sont-elles possibles ? Peut-on modifier ou supprimer une séance ? *Proposition : oui aux deux.*
-- **Q22. Bornes des paramètres.** Peut-on tout régler librement, y compris désactiver le plancher ? *Proposition : des bornes raisonnables pour chaque valeur ; le plancher n'est pas désactivable.*
-- **Q23. Export.** Quel format, et faut-il un import ? *Proposition : une copie du fichier SQLite, sans import en V1. La sauvegarde automatique Android est désactivée pour que les données de santé ne quittent pas le téléphone.*
-- **Q24. Installation.** L'application sera-t-elle installée directement ou publiée sur le Play Store ? La publication impose des démarches propres à Health Connect. *Proposition : APK installé directement, clé de signature gardée hors du dépôt.*
