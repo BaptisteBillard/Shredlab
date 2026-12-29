@@ -12,12 +12,14 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
 import java.io.IOException
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Reads Health Connect. The status is checked at each call: the user can install or update it meanwhile. */
 class HealthConnectSource internal constructor(
     private val sdkStatus: () -> Int,
     private val client: () -> HealthConnectClient,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : HealthSource {
     constructor(context: Context) : this(
         sdkStatus = { HealthConnectClient.getSdkStatus(context) },
@@ -38,8 +40,23 @@ class HealthConnectSource internal constructor(
     override fun permissionRequest(): ActivityResultContract<Set<HealthMetric>, Set<HealthMetric>> =
         PermissionRequest()
 
-    override suspend fun readDays(from: LocalDate, to: LocalDate): HealthReading =
-        TODO("Added with the Health Connect reading")
+    override suspend fun readDays(from: LocalDate, to: LocalDate): HealthReading {
+        require(from <= to) { "from must not be after to" }
+        val metrics = grantedMetrics()
+        if (metrics.isEmpty()) return HealthReading(emptySet(), emptyList())
+        return calling {
+            val reader = HealthConnectReader(client(), zone(), from, to)
+            val nutrition = if (HealthMetric.NUTRITION in metrics) reader.nutrition() else emptyMap()
+            val steps = if (HealthMetric.STEPS in metrics) reader.steps() else emptyMap()
+            val weights = if (HealthMetric.WEIGHT in metrics) reader.firstWeightsKg() else emptyMap()
+            HealthReading(
+                metrics = metrics,
+                days = (nutrition.keys + steps.keys + weights.keys).sorted().map { date ->
+                    HealthDay(date, nutrition[date], steps[date], weights[date])
+                },
+            )
+        }
+    }
 
     private inline fun <T> calling(block: () -> T): T =
         try {

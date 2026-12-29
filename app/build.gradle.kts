@@ -38,6 +38,11 @@ android {
         }
     }
 
+    // Everything that reads Health Connect for real, shared by the two flavors that use it.
+    sourceSets {
+        listOf("staging", "prod").forEach { getByName(it).kotlin.directories.add("src/healthConnect/kotlin") }
+    }
+
     buildFeatures {
         compose = true
     }
