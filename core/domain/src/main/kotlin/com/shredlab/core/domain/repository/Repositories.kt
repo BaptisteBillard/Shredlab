@@ -21,11 +21,17 @@ interface DailyMetricsRepository {
     /** Days with a row only, oldest first. */
     fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>>
 
-    /** The most recent day with a weight. */
-    fun observeLatestWeighIn(): Flow<DailyMetrics?>
+    /** The most recent day with a weight read from the health source. */
+    fun observeLatestMeasured(): Flow<DailyMetrics?>
 
-    /** Replaces these days, removed values included. */
-    suspend fun save(days: List<DailyMetrics>)
+    /**
+     * Replaces the weights read from the health source, in kg. Null removes one. Weights entered by
+     * the user are kept.
+     */
+    suspend fun saveMeasured(weights: Map<LocalDate, Double?>)
+
+    /** Replaces the weight entered by the user for a day, in kg. Null removes it. */
+    suspend fun saveManual(date: LocalDate, weightKg: Double?)
 }
 
 interface WorkoutSessionRepository {

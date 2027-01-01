@@ -29,7 +29,24 @@ data class UserProfileEntity(
 data class DailyMetricsEntity(
     @ColumnInfo(name = "user_id") val userId: String,
     val date: LocalDate,
+    /** Read from the health source. */
     @ColumnInfo(name = "weight_kg") val weightKg: Double?,
+    /** Entered by the user. */
+    @ColumnInfo(name = "manual_weight_kg") val manualWeightKg: Double?,
+)
+
+/** Writes the weight read from the health source, and nothing else. */
+data class MeasuredWeight(
+    @ColumnInfo(name = "user_id") val userId: String,
+    val date: LocalDate,
+    @ColumnInfo(name = "weight_kg") val weightKg: Double?,
+)
+
+/** Writes the weight entered by the user, and nothing else. */
+data class ManualWeight(
+    @ColumnInfo(name = "user_id") val userId: String,
+    val date: LocalDate,
+    @ColumnInfo(name = "manual_weight_kg") val manualWeightKg: Double?,
 )
 
 @Entity(tableName = "workout_session", indices = [Index("user_id", "date")])

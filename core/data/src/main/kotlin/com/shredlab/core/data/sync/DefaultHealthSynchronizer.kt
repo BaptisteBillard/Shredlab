@@ -1,6 +1,5 @@
 package com.shredlab.core.data.sync
 
-import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.repository.DailyMetricsRepository
 import com.shredlab.core.health.HealthAvailability
 import com.shredlab.core.health.HealthMetric
@@ -44,11 +43,10 @@ internal class DefaultHealthSynchronizer(
 
         // Every day is saved, empty ones included: a weigh-in deleted at the source disappears here.
         val weights = reading.days.associate { it.date to it.weightKg }
-        metrics.save(
+        metrics.saveMeasured(
             generateSequence(from) { it.plusDays(1) }
                 .takeWhile { it <= today }
-                .map { DailyMetrics(it, weights[it]) }
-                .toList(),
+                .associateWith { weights[it] },
         )
         store.save(now.instant())
         return SyncResult.SYNCED

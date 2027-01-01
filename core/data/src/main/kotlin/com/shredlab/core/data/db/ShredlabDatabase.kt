@@ -1,12 +1,13 @@
 package com.shredlab.core.data.db
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 /** Any schema change needs a new version, its exported JSON file and a tested migration. */
 @Database(
-    version = 1,
+    version = 2,
     entities = [
         UserProfileEntity::class,
         DailyMetricsEntity::class,
@@ -14,6 +15,10 @@ import androidx.room.TypeConverters
         SessionVolumeEntity::class,
         PhaseEntity::class,
         CalorieTargetEntity::class,
+    ],
+    autoMigrations = [
+        // Adds daily_metrics.manual_weight_kg.
+        AutoMigration(from = 1, to = 2),
     ],
 )
 @TypeConverters(Converters::class)

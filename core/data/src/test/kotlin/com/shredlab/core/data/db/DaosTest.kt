@@ -40,7 +40,7 @@ class DaosTest {
         val dao = room.database.dailyMetricsDao()
         // Around a new year: dates are compared as text.
         val days = listOf("2025-12-30", "2025-12-31", "2026-01-01", "2026-01-02").map(LocalDate::parse)
-        dao.upsert(days.reversed().map { metrics(it) } + metrics(days[1], user = OTHER))
+        dao.upsertMeasured(days.reversed().map { measured(it) } + measured(days[1], user = OTHER))
 
         val read = dao.observe(ME, days[1], days[2]).first()
 
@@ -51,12 +51,12 @@ class DaosTest {
     @Test
     fun `synchronization replaces a day, removed values included`() = runTest {
         val dao = room.database.dailyMetricsDao()
-        dao.upsert(listOf(metrics(DAY, weightKg = 70.5)))
-        assertEquals(listOf(metrics(DAY, weightKg = 70.5)), dao.observe(ME, DAY, DAY).first())
+        dao.upsertMeasured(listOf(measured(DAY, weightKg = 70.5)))
+        assertEquals(listOf(DailyMetricsEntity(ME, DAY, 70.5, null)), dao.observe(ME, DAY, DAY).first())
 
         // Deleted at the source.
-        dao.upsert(listOf(metrics(DAY)))
-        assertEquals(listOf(metrics(DAY)), dao.observe(ME, DAY, DAY).first())
+        dao.upsertMeasured(listOf(measured(DAY)))
+        assertEquals(listOf(DailyMetricsEntity(ME, DAY, null, null)), dao.observe(ME, DAY, DAY).first())
     }
 
     @Test
@@ -164,8 +164,8 @@ class DaosTest {
             it.getInt(0)
         }
 
-    private fun metrics(date: LocalDate, weightKg: Double? = null, user: String = ME) =
-        DailyMetricsEntity(user, date, weightKg)
+    private fun measured(date: LocalDate, weightKg: Double? = null, user: String = ME) =
+        MeasuredWeight(user, date, weightKg)
 
     private fun session() = WorkoutSessionEntity(0, ME, DAY)
 

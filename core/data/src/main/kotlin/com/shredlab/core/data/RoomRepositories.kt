@@ -2,6 +2,8 @@ package com.shredlab.core.data
 
 import com.shredlab.core.data.db.CalorieTargetDao
 import com.shredlab.core.data.db.DailyMetricsDao
+import com.shredlab.core.data.db.ManualWeight
+import com.shredlab.core.data.db.MeasuredWeight
 import com.shredlab.core.data.db.PhaseDao
 import com.shredlab.core.data.db.UserProfileDao
 import com.shredlab.core.data.db.WorkoutSessionDao
@@ -39,11 +41,14 @@ internal class RoomDailyMetricsRepository @Inject constructor(
     override fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>> =
         dao.observe(userId.value, from, to).map { days -> days.map { it.toDomain() } }
 
-    override fun observeLatestWeighIn(): Flow<DailyMetrics?> =
-        dao.observeLatestWeighIn(userId.value).map { it?.toDomain() }
+    override fun observeLatestMeasured(): Flow<DailyMetrics?> =
+        dao.observeLatestMeasured(userId.value).map { it?.toDomain() }
 
-    override suspend fun save(days: List<DailyMetrics>) =
-        dao.upsert(days.map { it.toEntity(userId) })
+    override suspend fun saveMeasured(weights: Map<LocalDate, Double?>) =
+        dao.upsertMeasured(weights.map { (date, kg) -> MeasuredWeight(userId.value, date, kg) })
+
+    override suspend fun saveManual(date: LocalDate, weightKg: Double?) =
+        dao.upsertManual(ManualWeight(userId.value, date, weightKg))
 }
 
 internal class RoomWorkoutSessionRepository @Inject constructor(

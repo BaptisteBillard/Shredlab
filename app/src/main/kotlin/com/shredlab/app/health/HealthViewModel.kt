@@ -45,7 +45,7 @@ class HealthViewModel @Inject constructor(
     private val progress = MutableStateFlow(Progress())
 
     val state: StateFlow<HealthUiState> =
-        combine(progress, synchronizer.lastSync, metrics.observeLatestWeighIn()) { progress, last, weighIn ->
+        combine(progress, synchronizer.lastSync, metrics.observeLatestMeasured()) { progress, last, weighIn ->
             HealthUiState(progress.result, progress.running > 0, last, weighIn, progress.externalScreen)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), HealthUiState())
 

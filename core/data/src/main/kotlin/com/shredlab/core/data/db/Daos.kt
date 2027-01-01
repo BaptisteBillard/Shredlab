@@ -30,10 +30,13 @@ interface DailyMetricsDao {
         "SELECT * FROM daily_metrics WHERE user_id = :userId AND weight_kg IS NOT NULL " +
             "ORDER BY date DESC LIMIT 1",
     )
-    fun observeLatestWeighIn(userId: String): Flow<DailyMetricsEntity?>
+    fun observeLatestMeasured(userId: String): Flow<DailyMetricsEntity?>
 
-    @Upsert
-    suspend fun upsert(days: List<DailyMetricsEntity>)
+    @Upsert(entity = DailyMetricsEntity::class)
+    suspend fun upsertMeasured(weights: List<MeasuredWeight>)
+
+    @Upsert(entity = DailyMetricsEntity::class)
+    suspend fun upsertManual(weight: ManualWeight)
 }
 
 @Dao
