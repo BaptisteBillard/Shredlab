@@ -88,6 +88,16 @@ interface PhaseDao {
 
     @Insert
     suspend fun insert(phase: PhaseEntity): Long
+
+    @Insert
+    suspend fun insertTarget(target: CalorieTargetEntity)
+
+    @Transaction
+    suspend fun start(phase: PhaseEntity, firstTarget: CalorieTargetEntity?): Long {
+        val id = insert(phase)
+        firstTarget?.let { insertTarget(it) }
+        return id
+    }
 }
 
 @Dao
@@ -102,6 +112,12 @@ interface CalorieTargetDao {
             "ORDER BY decided_on DESC, id DESC LIMIT 1",
     )
     fun observeLatestAccepted(userId: String): Flow<CalorieTargetEntity?>
+
+    @Query(
+        "SELECT * FROM calorie_target WHERE user_id = :userId AND status = 'ACCEPTED' " +
+            "ORDER BY decided_on, id",
+    )
+    fun observeAccepted(userId: String): Flow<List<CalorieTargetEntity>>
 
     @Query(
         "SELECT * FROM calorie_target WHERE user_id = :userId AND decided_on IS NOT NULL " +
