@@ -26,6 +26,12 @@ interface DailyMetricsDao {
     )
     fun observe(userId: String, from: LocalDate, to: LocalDate): Flow<List<DailyMetricsEntity>>
 
+    @Query(
+        "SELECT * FROM daily_metrics WHERE user_id = :userId AND weight_kg IS NOT NULL " +
+            "ORDER BY date DESC LIMIT 1",
+    )
+    fun observeLatestWeighIn(userId: String): Flow<DailyMetricsEntity?>
+
     @Upsert
     suspend fun upsert(days: List<DailyMetricsEntity>)
 }
