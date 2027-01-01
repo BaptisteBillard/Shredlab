@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,12 +29,14 @@ import com.shredlab.app.health.HealthViewModel
 import com.shredlab.app.settings.SettingsScreen
 import com.shredlab.app.settings.SettingsViewModel
 import com.shredlab.app.today.TodayScreen
+import com.shredlab.app.today.TodayViewModel
 import com.shredlab.app.weight.WeightEntryScreen
 import com.shredlab.app.weight.WeightEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShredlabApp(
+    today: TodayViewModel,
     health: HealthViewModel,
     weightEntry: WeightEntryViewModel,
     settings: SettingsViewModel,
@@ -67,12 +70,7 @@ fun ShredlabApp(
                         navController.popBackStack(destination.route, inclusive = false)
                         return@select
                     }
-                    navController.navigate(destination.route) {
-                        // Back from any screen returns to the start screen.
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
+                    navController.openTab(destination)
                 },
             )
         },
@@ -86,6 +84,8 @@ fun ShredlabApp(
                 composable(destination.route) {
                     when (destination) {
                         Destination.TODAY -> TodayScreen(
+                            viewModel = today,
+                            onOpenSettings = { navController.openTab(Destination.SETTINGS) },
                             onEnterWeight = {
                                 weightEntry.open()
                                 navController.navigate(WEIGHT_ENTRY_ROUTE) { launchSingleTop = true }
@@ -105,6 +105,15 @@ fun ShredlabApp(
                 )
             }
         }
+    }
+}
+
+private fun NavController.openTab(destination: Destination) {
+    navigate(destination.route) {
+        // Back from any screen returns to the start screen.
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 

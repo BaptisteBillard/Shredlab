@@ -7,6 +7,7 @@ import com.shredlab.core.domain.model.TargetStatus
 import com.shredlab.core.domain.model.UserProfile
 import com.shredlab.core.domain.model.toValues
 import com.shredlab.core.rules.DEFAULT_PARAMETERS
+import com.shredlab.core.rules.Estimate
 import com.shredlab.core.rules.Mode
 import com.shredlab.core.rules.RULES_VERSION
 import com.shredlab.core.rules.ReviewStatus
@@ -175,6 +176,53 @@ class TargetPlannerTest {
 
         assertEquals(2300, targets.all.last().caloriesKcal)
         assertEquals(100.0, targets.all.last().parameters.getValue("cuttingStepKcal"), 0.0)
+    }
+
+    @Test
+    fun acceptingAProposalMakesItTheTargetToFollow() = runTest {
+        val proposed = propose()
+
+        planner.accept(proposed.id)
+
+        val overview = planner.overview()
+        assertEquals(TargetStatus.ACCEPTED, targets.all.last().status)
+        assertEquals(today, targets.all.last().decidedOn)
+        assertEquals(2200, overview.target?.caloriesKcal)
+        assertEquals(
+            ReviewResult.NotDue(ReviewStatus.TooEarly(today.plusDays(5))),
+            overview.review,
+        )
+    }
+
+    @Test
+    fun refusingAProposalKeepsTheOldTargetAndCannotBeUndone() = runTest {
+        val proposed = propose()
+
+        planner.refuse(proposed.id)
+        planner.accept(proposed.id)
+
+        assertEquals(TargetStatus.REJECTED, targets.all.last().status)
+        assertEquals(2400, planner.overview().target?.caloriesKcal)
+    }
+
+    @Test
+    fun theOverviewGivesTheTrendAndTheLatestWeighIn() = runTest {
+        weigh(-3 to 81.0, -2 to 80.0, -1 to 79.0)
+
+        val overview = planner.overview()
+
+        assertEquals(ReviewResult.NoPhase, overview.review)
+        assertNull(overview.cuttingSince)
+        assertNull(overview.target)
+        assertEquals(Estimate.Available(80.0), overview.trendKg)
+        assertEquals(today.minusDays(1), overview.latestWeighIn?.date)
+    }
+
+    private suspend fun propose(): CalorieTarget {
+        planner.startCutting(2400)
+        day(5)
+        weigh(-4 to 80.0, -2 to 80.0, 0 to 80.0)
+        return (planner.review() as ReviewResult.Proposed).target
     }
 
     private fun day(number: Long) {
