@@ -23,6 +23,13 @@ class SettingsScreenTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun theTodayScreenLeadsToTheSettings() {
+        waitFor(text(R.string.today_open_settings))
+        button(R.string.today_open_settings).performScrollTo().performClick()
+        waitFor(text(R.string.mode_first_target_field))
+    }
+
+    @Test
     fun cuttingStartsWithTheTypedTargetAndIsStillThereAfterRecreation() {
         button(R.string.settings_label).performClick()
         waitFor(text(R.string.mode_first_target_field))
@@ -38,6 +45,10 @@ class SettingsScreenTest {
         composeRule.activityRule.scenario.recreate()
         waitFor(target)
         button(R.string.mode_start_cutting).assertDoesNotExist()
+
+        button(R.string.today_label).performClick()
+        waitFor(composeRule.activity.getString(R.string.today_target, 2400))
+        waitFor(text(R.string.reason_first_target))
     }
 
     private fun button(id: Int) = composeRule.onNode(hasText(text(id)) and hasClickAction())
