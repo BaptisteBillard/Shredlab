@@ -55,7 +55,7 @@ class RoomRepositoriesTest {
     @Test
     fun `daily metrics come back as saved`() = runTest {
         val repository = RoomDailyMetricsRepository(room.database.dailyMetricsDao(), user)
-        val metrics = DailyMetrics(DAY, steps = 9004, weightKg = 70.5)
+        val metrics = DailyMetrics(DAY, weightKg = 70.5)
         repository.save(listOf(metrics))
 
         assertEquals(listOf(metrics), repository.observe(DAY, DAY).first())
@@ -66,8 +66,6 @@ class RoomRepositoriesTest {
         val repository = RoomWorkoutSessionRepository(room.database.workoutSessionDao(), user)
         val session = WorkoutSession(
             date = DAY,
-            feeling = 7,
-            comment = "test",
             setsByMuscle = Muscle.entries.associateWith { it.ordinal + 1 },
         )
         val id = repository.save(session)
@@ -84,7 +82,6 @@ class RoomRepositoriesTest {
         val phase = Phase(
             mode = Mode.CUTTING,
             startDate = DAY,
-            aimedPercentPerWeek = -0.5,
             referenceWeightKg = 70.5,
         )
         val id = repository.start(phase)

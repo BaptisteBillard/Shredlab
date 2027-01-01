@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "dd86d8edd8cc63122fdc06fdf7182d89",
+    "identityHash": "915459f11018d3a7bc97753b65f7a770",
     "entities": [
       {
         "tableName": "user_profile",
@@ -45,7 +45,7 @@
       },
       {
         "tableName": "daily_metrics",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `steps` INTEGER, `weight_kg` REAL, PRIMARY KEY(`user_id`, `date`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `weight_kg` REAL, PRIMARY KEY(`user_id`, `date`))",
         "fields": [
           {
             "fieldPath": "userId",
@@ -58,11 +58,6 @@
             "columnName": "date",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "steps",
-            "columnName": "steps",
-            "affinity": "INTEGER"
           },
           {
             "fieldPath": "weightKg",
@@ -80,7 +75,7 @@
       },
       {
         "tableName": "workout_session",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `feeling` INTEGER NOT NULL, `comment` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -99,17 +94,6 @@
             "columnName": "date",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "feeling",
-            "columnName": "feeling",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "comment",
-            "columnName": "comment",
-            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -183,7 +167,7 @@
       },
       {
         "tableName": "phase",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `mode` TEXT NOT NULL, `start_date` TEXT NOT NULL, `aimed_percent_per_week` REAL, `reference_weight_kg` REAL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `mode` TEXT NOT NULL, `start_date` TEXT NOT NULL, `reference_weight_kg` REAL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -208,11 +192,6 @@
             "columnName": "start_date",
             "affinity": "TEXT",
             "notNull": true
-          },
-          {
-            "fieldPath": "aimedPercentPerWeek",
-            "columnName": "aimed_percent_per_week",
-            "affinity": "REAL"
           },
           {
             "fieldPath": "referenceWeightKg",
@@ -319,7 +298,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dd86d8edd8cc63122fdc06fdf7182d89')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '915459f11018d3a7bc97753b65f7a770')"
     ]
   }
 }

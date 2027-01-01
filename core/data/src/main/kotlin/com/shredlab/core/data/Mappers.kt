@@ -23,30 +23,28 @@ internal fun UserProfileEntity.toDomain() =
 internal fun UserProfile.toEntity(userId: UserId) =
     UserProfileEntity(userId.value, heightCm, birthDate, sex, parameterOverrides.values)
 
-internal fun DailyMetricsEntity.toDomain() = DailyMetrics(date, steps, weightKg)
+internal fun DailyMetricsEntity.toDomain() = DailyMetrics(date, weightKg)
 
 internal fun DailyMetrics.toEntity(userId: UserId) =
-    DailyMetricsEntity(userId.value, date, steps, weightKg)
+    DailyMetricsEntity(userId.value, date, weightKg)
 
 internal fun SessionWithVolumes.toDomain() = WorkoutSession(
     id = session.id,
     date = session.date,
-    feeling = session.feeling,
-    comment = session.comment,
     setsByMuscle = volumes.associate { it.muscle to it.sets },
 )
 
 internal fun WorkoutSession.toEntity(userId: UserId) =
-    WorkoutSessionEntity(id, userId.value, date, feeling, comment)
+    WorkoutSessionEntity(id, userId.value, date)
 
 internal fun WorkoutSession.toVolumes(userId: UserId) =
     setsByMuscle.map { (muscle, sets) -> SessionVolumeEntity(id, muscle, userId.value, sets) }
 
 internal fun PhaseEntity.toDomain() =
-    Phase(id, mode, startDate, aimedPercentPerWeek, referenceWeightKg)
+    Phase(id, mode, startDate, referenceWeightKg)
 
 internal fun Phase.toEntity(userId: UserId) =
-    PhaseEntity(id, userId.value, mode, startDate, aimedPercentPerWeek, referenceWeightKg)
+    PhaseEntity(id, userId.value, mode, startDate, referenceWeightKg)
 
 internal fun CalorieTargetEntity.toDomain() = CalorieTarget(
     id = id,

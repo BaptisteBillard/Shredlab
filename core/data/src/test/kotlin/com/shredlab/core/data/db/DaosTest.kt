@@ -77,11 +77,11 @@ class DaosTest {
         val dao = room.database.workoutSessionDao()
         val id = dao.save(session(), listOf(volume(Muscle.BACK, 4), volume(Muscle.LEGS, 6)))
 
-        val changed = session().copy(id = id, feeling = 3, comment = "test")
+        val changed = session().copy(id = id, date = DAY.plusDays(1))
         assertEquals(id, dao.save(changed, listOf(volume(Muscle.BACK, 5))))
 
         val expected = SessionWithVolumes(changed, listOf(volume(Muscle.BACK, 5).copy(sessionId = id)))
-        assertEquals(listOf(expected), dao.observe(ME, DAY, DAY).first())
+        assertEquals(listOf(expected), dao.observe(ME, DAY, DAY.plusDays(1)).first())
     }
 
     @Test
@@ -165,13 +165,13 @@ class DaosTest {
         }
 
     private fun metrics(date: LocalDate, weightKg: Double? = null, user: String = ME) =
-        DailyMetricsEntity(user, date, steps = null, weightKg = weightKg)
+        DailyMetricsEntity(user, date, weightKg)
 
-    private fun session() = WorkoutSessionEntity(0, ME, DAY, feeling = 7, comment = null)
+    private fun session() = WorkoutSessionEntity(0, ME, DAY)
 
     private fun volume(muscle: Muscle, sets: Int) = SessionVolumeEntity(0, muscle, ME, sets)
 
-    private fun phase(mode: Mode, start: LocalDate) = PhaseEntity(0, ME, mode, start, null, null)
+    private fun phase(mode: Mode, start: LocalDate) = PhaseEntity(0, ME, mode, start, null)
 
     private fun target(date: LocalDate) = CalorieTargetEntity(
         id = 0,

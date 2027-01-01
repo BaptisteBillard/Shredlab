@@ -29,7 +29,6 @@ data class UserProfileEntity(
 data class DailyMetricsEntity(
     @ColumnInfo(name = "user_id") val userId: String,
     val date: LocalDate,
-    val steps: Long?,
     @ColumnInfo(name = "weight_kg") val weightKg: Double?,
 )
 
@@ -38,8 +37,6 @@ data class WorkoutSessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
     @ColumnInfo(name = "user_id") val userId: String,
     val date: LocalDate,
-    val feeling: Int,
-    val comment: String?,
 )
 
 @Entity(
@@ -73,7 +70,6 @@ data class PhaseEntity(
     @ColumnInfo(name = "user_id") val userId: String,
     val mode: Mode,
     @ColumnInfo(name = "start_date") val startDate: LocalDate,
-    @ColumnInfo(name = "aimed_percent_per_week") val aimedPercentPerWeek: Double?,
     @ColumnInfo(name = "reference_weight_kg") val referenceWeightKg: Double?,
 )
 

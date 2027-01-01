@@ -9,8 +9,5 @@ data class WorkoutSession(
     /** 0 until the session is saved. */
     val id: Long = 0,
     val date: LocalDate,
-    /** From 1 to 10. */
-    val feeling: Int,
-    val comment: String? = null,
     val setsByMuscle: Map<Muscle, Int> = emptyMap(),
 )

@@ -9,8 +9,6 @@ data class Phase(
     val id: Long = 0,
     val mode: Mode,
     val startDate: LocalDate,
-    /** Negative to lose weight, positive to gain. Null for a mode without an aimed rate. */
-    val aimedPercentPerWeek: Double? = null,
     /** Trend weight when the phase started, null when there were too few weigh-ins. */
     val referenceWeightKg: Double? = null,
 )
