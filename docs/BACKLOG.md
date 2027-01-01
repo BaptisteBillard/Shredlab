@@ -1,7 +1,7 @@
 # Shredlab : plan de la V1
 
 Ce plan découpe `docs/SPEC.md` en 12 PR. Une section = une issue = une PR.
-Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Une question est ouverte : Q25.
+Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Aucune question n'est ouverte à ce jour.
 
 ## Principes de découpage
 - **`core/rules` à part.** Les règles sont livrées dans trois PR dédiées (02, 03, 10), qui ne modifient que ce module et ses tests. Les autres PR appellent les règles sans en contenir.
@@ -119,11 +119,12 @@ Dépend de : 03, 06
 
 **Contenu**
 - Réglages : taille, date de naissance, sexe, rythme visé.
-- Démarrer la sèche : rythme visé, poids de référence, cible de départ. Bloqué par Q25 pour la toute première cible.
+- Démarrer la sèche : rythme visé, poids de référence, cible de départ. Au premier lancement, saisie manuelle de la première cible (Q25).
 - Calories supposées consommées chaque jour : cible acceptée en vigueur, transmise aux règles.
 - Cas d'usage du bilan : rassemble les données, appelle les règles, enregistre la proposition.
 
 **Vérification**
+- Première cible saisie appliquée telle quelle, refusée sous le plancher.
 - Saisie invalide refusée ; valeurs conservées après redémarrage.
 - Chaque cible est enregistrée avec raison, version des règles et paramètres.
 - Rejouer un bilan ne crée pas de doublon ; données insuffisantes expliquées.
@@ -207,13 +208,7 @@ Suivi de la nourriture consommée (Yazio ou autre), macronutriments, import CSV 
 | Q22. Bornes des paramètres | Tout est réglable dans des bornes raisonnables ; plancher non désactivable |
 | Q23. Export | Copie du fichier SQLite, sans import ; sauvegarde automatique Android désactivée |
 | Q24. Installation | APK installé directement, clé de signature hors du dépôt |
-
-### Question ouverte
-**Q25. Toute première cible.** La dépense se déduit des cibles des 14 derniers jours. Au premier lancement il n'y en a aucune : ni la dépense, ni la cible de départ ne peuvent être calculées. Options :
-- l'utilisateur saisit sa première cible (recommandé : simple, et l'estimation prend le relais après 14 jours) ;
-- métabolisme de base × un niveau d'activité choisi par l'utilisateur.
-
-À trancher avant la PR 07.
+| Q25. Toute première cible | Saisie manuelle au premier lancement |
 
 ### Décisions provisoires
 L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature quand elle existe, et faciles à modifier. Le détail est dans « Décisions provisoires » de `docs/SPEC.md`.

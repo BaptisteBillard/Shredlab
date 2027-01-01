@@ -1,7 +1,7 @@
 # Shredlab : spécification V1
 
 ## But
-Proposer chaque semaine une cible calorique expliquée, selon le mode choisi. Un seul utilisateur en V1, mais chaque table porte un identifiant utilisateur.
+Donner un objectif calorique qui s'ajuste selon l'évolution du poids, avec une raison claire, selon le mode choisi. Un seul utilisateur en V1, mais chaque table porte un identifiant utilisateur.
 
 **Hypothèse de base :** la nourriture consommée n'est ni saisie ni lue. Chaque jour, l'application considère que les calories consommées sont égales à la cible acceptée en vigueur ce jour-là. La répartition en macronutriments n'est pas prise en compte.
 
@@ -49,9 +49,10 @@ Au bilan, l'application propose une cible ; l'utilisateur l'accepte ou garde l'a
 3. Dépense estimée : moyenne des cibles en vigueur − (évolution de la tendance en kg × 7700 ÷ 14), sur les 14 derniers jours, journée en cours exclue. Au moins 10 jours avec une cible sur 14. Un écart entre la cible et ce qui est réellement mangé se retrouve dans cette estimation : elle sert à régler la cible, pas à mesurer la dépense réelle.
 4. Cible : dépense estimée + (variation visée en kg par semaine × 7700 ÷ 7), négative en sèche, positive en prise de masse.
 5. Variation limitée à 200 kcal par bilan. Jamais sous le plancher de sécurité.
-6. Sèche et prise de masse : au début du mode, l'application propose aussitôt de bouger la cible de 200 kcal par rapport à la précédente (la formule du point 4 ne sert que s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
+6. Sèche et prise de masse : au début du mode, l'application propose aussitôt de bouger la cible de 200 kcal par rapport à la précédente (voir le point 9 s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
 7. Reverse diet : bilan tous les 7 jours. Maintien : bilan tous les 7 jours, aucun changement pendant les 14 premiers jours.
 8. Aucun changement si les données manquent. Le respect de la cible n'est pas vérifié : il est supposé.
+9. Premier lancement : l'utilisateur saisit sa première cible, quel que soit le mode. Elle s'applique telle quelle, sans baisse ni hausse immédiate, mais jamais sous le plancher. Les règles du mode prennent ensuite le relais.
 
 Aucune variation de la cible ne s'applique sans la validation de l'utilisateur, y compris au début d'un mode. S'il refuse, l'ancienne cible reste et le délai avant la proposition suivante repart du jour du refus.
 
@@ -106,7 +107,7 @@ Ces choix complètent les règles ci-dessus et l'emportent en cas d'écart. Ils 
 | Composant | Décision provisoire | Appui |
 | --- | --- | --- |
 | `WeightTrendEstimator` | Rythme en % par semaine : évolution sur 14 jours ÷ 2, rapportée à la tendance du début de la fenêtre. Le poids tendance sert aussi au plancher. | Arbitraire. Les deux moyennes couvrent les mêmes jours de la semaine, ce qui limite l'effet du week-end [1] |
-| `ExpenditureEstimator` | Calories consommées = cible en vigueur. Sans assez de données : aucune estimation, et affichage de ce qui manque. Toute première cible : voir Q25 dans `docs/BACKLOG.md`. | Choix de l'utilisateur ; principe du bilan énergétique [2] |
+| `ExpenditureEstimator` | Calories consommées = cible en vigueur. Sans assez de données : aucune estimation, et affichage de ce qui manque. La toute première cible est saisie par l'utilisateur. | Choix de l'utilisateur ; principe du bilan énergétique [2] |
 | `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. Le plancher l'emporte toujours. | Arbitraire |
 | `ReviewSchedule` | Le blocage des 14 premiers jours ne vaut que pour le maintien. | Choix de l'utilisateur |
 | `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. | Choix de l'utilisateur |
