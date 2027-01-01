@@ -22,7 +22,7 @@ class HealthPermissionsTest {
     private val context: Context = RuntimeEnvironment.getApplication()
 
     @Test
-    fun onlyTheThreeReadPermissionsAreDeclaredAndNoneInDev() {
+    fun onlyTheTwoReadPermissionsAreDeclaredAndNoneInDev() {
         val declared = context.packageManager
             .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions.orEmpty()
@@ -33,7 +33,6 @@ class HealthPermissionsTest {
             emptySet()
         } else {
             setOf(
-                "android.permission.health.READ_NUTRITION",
                 "android.permission.health.READ_STEPS",
                 "android.permission.health.READ_WEIGHT",
             )
@@ -57,7 +56,6 @@ class HealthPermissionsTest {
     @Test
     fun rationaleExplainsEachMetric() {
         listOf(
-            R.string.health_rationale_nutrition,
             R.string.health_rationale_steps,
             R.string.health_rationale_weight,
         ).forEach { composeRule.onNodeWithText(context.getString(it)).assertExists() }

@@ -20,7 +20,6 @@ class FakeHealthSourceTest {
 
         assertEquals((30L downTo 0L).map(today::minusDays), days.map { it.date })
         days.forEach {
-            assertNotNull(it.nutrition)
             assertNotNull(it.steps)
             assertNotNull(it.weightKg)
         }
@@ -33,20 +32,11 @@ class FakeHealthSourceTest {
     }
 
     @Test
-    fun macrosMatchCalories() = runTest {
-        source(FakeHealthScenario.NORMAL_CUT).all().days.mapNotNull { it.nutrition }.forEach {
-            assertEquals(it.caloriesKcal!!, it.proteinG!! * 4 + it.carbsG!! * 4 + it.fatG!! * 9, 0.001)
-        }
-    }
-
-    @Test
-    fun missingDataNeverHasEnoughWeighInsNorNutritionDays() = runTest {
+    fun missingDataNeverHasEnoughWeighIns() = runTest {
         val byDate = source(FakeHealthScenario.MISSING_DATA).all().days.associateBy { it.date }
         val history = (30L downTo 0L).map { byDate[today.minusDays(it)] }
 
         assertTrue(history.windowed(5).all { days -> days.count { it?.weightKg != null } < 3 })
-        assertTrue(history.windowed(14).all { days -> days.count { it?.nutrition != null } < 10 })
-        assertTrue(byDate.values.any { it.nutrition?.caloriesKcal != null && it.nutrition.proteinG == null })
     }
 
     @Test
@@ -65,7 +55,7 @@ class FakeHealthSourceTest {
         val reading = source(FakeHealthScenario.NORMAL_CUT, granted = setOf(HealthMetric.STEPS)).all()
 
         assertEquals(setOf(HealthMetric.STEPS), reading.metrics)
-        assertTrue(reading.days.all { it.steps != null && it.nutrition == null && it.weightKg == null })
+        assertTrue(reading.days.all { it.steps != null && it.weightKg == null })
     }
 
     @Test

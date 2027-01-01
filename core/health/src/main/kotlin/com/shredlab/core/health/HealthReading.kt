@@ -12,16 +12,7 @@ data class HealthReading(val metrics: Set<HealthMetric>, val days: List<HealthDa
 /** Totals of one day. Null means no data, which is different from zero. */
 data class HealthDay(
     val date: LocalDate,
-    val nutrition: DayNutrition? = null,
     val steps: Long? = null,
     /** First weigh-in of the day. */
     val weightKg: Double? = null,
-)
-
-/** Each value is null when no entry of the day provides it. */
-data class DayNutrition(
-    val caloriesKcal: Double?,
-    val proteinG: Double?,
-    val fatG: Double?,
-    val carbsG: Double?,
 )

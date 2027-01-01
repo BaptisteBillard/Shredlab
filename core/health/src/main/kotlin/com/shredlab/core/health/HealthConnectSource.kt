@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
-import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
 import java.io.IOException
@@ -46,13 +45,12 @@ class HealthConnectSource internal constructor(
         if (metrics.isEmpty()) return HealthReading(emptySet(), emptyList())
         return calling {
             val reader = HealthConnectReader(client(), zone(), from, to)
-            val nutrition = if (HealthMetric.NUTRITION in metrics) reader.nutrition() else emptyMap()
             val steps = if (HealthMetric.STEPS in metrics) reader.steps() else emptyMap()
             val weights = if (HealthMetric.WEIGHT in metrics) reader.firstWeightsKg() else emptyMap()
             HealthReading(
                 metrics = metrics,
-                days = (nutrition.keys + steps.keys + weights.keys).sorted().map { date ->
-                    HealthDay(date, nutrition[date], steps[date], weights[date])
+                days = (steps.keys + weights.keys).sorted().map { date ->
+                    HealthDay(date, steps[date], weights[date])
                 },
             )
         }
@@ -78,7 +76,6 @@ class HealthConnectSource internal constructor(
 private val HealthMetric.permission: String
     get() = HealthPermission.getReadPermission(
         when (this) {
-            HealthMetric.NUTRITION -> NutritionRecord::class
             HealthMetric.STEPS -> StepsRecord::class
             HealthMetric.WEIGHT -> WeightRecord::class
         },

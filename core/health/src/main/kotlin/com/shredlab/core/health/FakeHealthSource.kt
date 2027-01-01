@@ -50,12 +50,11 @@ class FakeHealthSource(
             .filter { it.date in from..to }
             .map { day ->
                 day.copy(
-                    nutrition = day.nutrition.takeIf { HealthMetric.NUTRITION in metrics },
                     steps = day.steps.takeIf { HealthMetric.STEPS in metrics },
                     weightKg = day.weightKg.takeIf { HealthMetric.WEIGHT in metrics },
                 )
             }
-            .filter { it.nutrition != null || it.steps != null || it.weightKg != null }
+            .filter { it.steps != null || it.weightKg != null }
         return HealthReading(metrics, days)
     }
 }

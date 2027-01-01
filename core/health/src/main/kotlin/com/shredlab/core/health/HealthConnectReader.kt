@@ -1,7 +1,6 @@
 package com.shredlab.core.health
 
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -27,22 +26,6 @@ internal class HealthConnectReader(
     private val to: LocalDate,
 ) {
     private val timeRange = TimeRangeFilter.between(from.atStartOfDay(), to.plusDays(1).atStartOfDay())
-
-    /** Adds up every entry. An entry counts entirely on the day it starts. */
-    suspend fun nutrition(): Map<LocalDate, DayNutrition> =
-        readAll<NutritionRecord>()
-            .groupBy { dateOf(it.startTime, it.startZoneOffset) }
-            .mapValues { (_, entries) ->
-                DayNutrition(
-                    caloriesKcal = entries.total { it.energy?.inKilocalories },
-                    proteinG = entries.total { it.protein?.inGrams },
-                    fatG = entries.total { it.totalFat?.inGrams },
-                    carbsG = entries.total { it.totalCarbohydrate?.inGrams },
-                )
-            }
-            // Entries with neither calories nor macros, such as caffeine alone.
-            .filterValues { it != DayNutrition(null, null, null, null) }
-            .filterKeys { it in from..to }
 
     /** Health Connect does the total, which removes duplicates between a phone and a watch. */
     suspend fun steps(): Map<LocalDate, Long> =
@@ -76,7 +59,4 @@ internal class HealthConnectReader(
     /** Entries without an offset use the current time zone, as Health Connect does. */
     private fun dateOf(time: Instant, offset: ZoneOffset?): LocalDate =
         time.atZone(offset ?: zone).toLocalDate()
-
-    private inline fun List<NutritionRecord>.total(value: (NutritionRecord) -> Double?): Double? =
-        mapNotNull(value).takeIf { it.isNotEmpty() }?.sum()
 }

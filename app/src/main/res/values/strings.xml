@@ -12,8 +12,7 @@
     <string name="settings_label">Réglages</string>
 
     <string name="health_rationale_title">Vos données de santé</string>
-    <string name="health_rationale_intro">Shredlab lit trois types de données dans Health Connect pour calculer et expliquer votre cible calorique.</string>
-    <string name="health_rationale_nutrition">Nutrition : calories, protéines, lipides et glucides de chaque jour, pour estimer votre dépense.</string>
+    <string name="health_rationale_intro">Shredlab lit deux types de données dans Health Connect pour calculer et expliquer votre cible calorique.</string>
     <string name="health_rationale_steps">Pas : total de chaque jour, pour repérer une baisse d’activité.</string>
     <string name="health_rationale_weight">Poids : première pesée de chaque jour, pour suivre votre tendance.</string>
     <string name="health_rationale_privacy">Shredlab lit ces données sans jamais les modifier dans Health Connect. Elles restent sur ce téléphone : aucun serveur, aucun partage.</string>

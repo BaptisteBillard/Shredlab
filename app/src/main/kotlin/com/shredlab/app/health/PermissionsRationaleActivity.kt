@@ -48,7 +48,6 @@ private fun PermissionsRationaleScreen() {
         ) {
             listOf(
                 R.string.health_rationale_intro,
-                R.string.health_rationale_nutrition,
                 R.string.health_rationale_steps,
                 R.string.health_rationale_weight,
                 R.string.health_rationale_privacy,
