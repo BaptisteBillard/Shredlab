@@ -23,10 +23,7 @@ internal fun UserProfileEntity.toDomain() =
 internal fun UserProfile.toEntity(userId: UserId) =
     UserProfileEntity(userId.value, heightCm, birthDate, sex, parameterOverrides.values)
 
-internal fun DailyMetricsEntity.toDomain() = DailyMetrics(date, weightKg)
-
-internal fun DailyMetrics.toEntity(userId: UserId) =
-    DailyMetricsEntity(userId.value, date, weightKg)
+internal fun DailyMetricsEntity.toDomain() = DailyMetrics(date, weightKg, manualWeightKg)
 
 internal fun SessionWithVolumes.toDomain() = WorkoutSession(
     id = session.id,

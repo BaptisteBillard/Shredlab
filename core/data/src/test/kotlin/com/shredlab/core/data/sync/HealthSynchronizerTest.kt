@@ -63,7 +63,7 @@ class HealthSynchronizerTest {
 
         assertEquals(source.weights, stored())
         assertEquals(now, synchronizer.lastSync.first())
-        assertEquals(DailyMetrics(TODAY, 80.0), repository.observeLatestWeighIn().first())
+        assertEquals(DailyMetrics(TODAY, 80.0), repository.observeLatestMeasured().first())
     }
 
     @Test
@@ -77,7 +77,7 @@ class HealthSynchronizerTest {
         synchronizer.sync()
 
         assertEquals(source.weights, stored())
-        assertEquals(DailyMetrics(TODAY.minusDays(1), 79.5), repository.observeLatestWeighIn().first())
+        assertEquals(DailyMetrics(TODAY.minusDays(1), 79.5), repository.observeLatestMeasured().first())
     }
 
     @Test
@@ -94,7 +94,7 @@ class HealthSynchronizerTest {
     @Test
     fun `older days are kept`() = runTest {
         val old = TODAY.minusDays(31)
-        repository.save(listOf(DailyMetrics(old, 82.0)))
+        repository.saveMeasured(mapOf(old to 82.0))
 
         synchronizer.sync()
 

@@ -22,3 +22,6 @@ val DEFAULT_PARAMETERS = RuleParameters(
     cuttingStepKcal = 200,
     cuttingMaxLossPercentPerWeek = 1.0,
 )
+
+/** Weights accepted when the user enters one, in kg. Only catches typing mistakes. */
+val ACCEPTED_WEIGHT_KG = 30.0..300.0

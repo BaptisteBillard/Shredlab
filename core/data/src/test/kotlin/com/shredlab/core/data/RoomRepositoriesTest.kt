@@ -55,10 +55,34 @@ class RoomRepositoriesTest {
     @Test
     fun `daily metrics come back as saved`() = runTest {
         val repository = RoomDailyMetricsRepository(room.database.dailyMetricsDao(), user)
-        val metrics = DailyMetrics(DAY, weightKg = 70.5)
-        repository.save(listOf(metrics))
+        repository.saveMeasured(mapOf(DAY to 70.5))
+        repository.saveManual(DAY, 71.5)
 
-        assertEquals(listOf(metrics), repository.observe(DAY, DAY).first())
+        val read = repository.observe(DAY, DAY).first().single()
+        assertEquals(DailyMetrics(DAY, measuredWeightKg = 70.5, manualWeightKg = 71.5), read)
+        assertEquals(71.5, read.weightKg)
+    }
+
+    @Test
+    fun `a manual weight survives every synchronization until it is removed`() = runTest {
+        val repository = RoomDailyMetricsRepository(room.database.dailyMetricsDao(), user)
+        suspend fun weight() = repository.observe(DAY, DAY).first().single().weightKg
+
+        // No weigh-in that day.
+        repository.saveManual(DAY, 71.5)
+        assertEquals(71.5, weight())
+        assertNull(repository.observeLatestMeasured().first())
+
+        repository.saveMeasured(mapOf(DAY to 70.5))
+        assertEquals(71.5, weight())
+        repository.saveMeasured(mapOf(DAY to null))
+        assertEquals(71.5, weight())
+        repository.saveMeasured(mapOf(DAY to 70.0))
+
+        repository.saveManual(DAY, 72.0)
+        assertEquals(72.0, weight())
+        repository.saveManual(DAY, null)
+        assertEquals(70.0, weight())
     }
 
     @Test

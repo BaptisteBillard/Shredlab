@@ -4,7 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.shredlab.app.R
 
-/** The five screens, in navigation bar order. */
+/** Opened from [Destination.TODAY], not from the navigation bar. */
+const val WEIGHT_ENTRY_ROUTE = "weight_entry"
+
+/** The five main screens, in navigation bar order. */
 enum class Destination(
     val route: String,
     @param:StringRes val title: Int,

@@ -122,7 +122,7 @@ private fun lastSyncText(state: HealthUiState): String {
 @Composable
 private fun latestWeighInText(state: HealthUiState): String {
     val weighIn = state.latestWeighIn
-    val kg = weighIn?.weightKg ?: return stringResource(R.string.health_no_weigh_in)
+    val kg = weighIn?.measuredWeightKg ?: return stringResource(R.string.health_no_weigh_in)
     val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
     return stringResource(R.string.health_latest_weigh_in, kg, weighIn.date.format(format))
 }
