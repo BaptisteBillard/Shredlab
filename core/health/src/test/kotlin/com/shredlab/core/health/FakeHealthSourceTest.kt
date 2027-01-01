@@ -20,7 +20,6 @@ class FakeHealthSourceTest {
 
         assertEquals((30L downTo 0L).map(today::minusDays), days.map { it.date })
         days.forEach {
-            assertNotNull(it.steps)
             assertNotNull(it.weightKg)
         }
         assertEquals(0.7, weeklyLossPercent(days), 0.05)
@@ -52,10 +51,9 @@ class FakeHealthSourceTest {
 
     @Test
     fun metricsThatAreNotGrantedAreLeftOut() = runTest {
-        val reading = source(FakeHealthScenario.NORMAL_CUT, granted = setOf(HealthMetric.STEPS)).all()
+        val reading = source(FakeHealthScenario.NORMAL_CUT, granted = emptySet()).all()
 
-        assertEquals(setOf(HealthMetric.STEPS), reading.metrics)
-        assertTrue(reading.days.all { it.steps != null && it.weightKg == null })
+        assertEquals(HealthReading(emptySet(), emptyList()), reading)
     }
 
     @Test

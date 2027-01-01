@@ -2,14 +2,11 @@ package com.shredlab.core.health
 
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.Record
-import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
 import java.time.LocalDate
-import java.time.Period
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -26,18 +23,6 @@ internal class HealthConnectReader(
     private val to: LocalDate,
 ) {
     private val timeRange = TimeRangeFilter.between(from.atStartOfDay(), to.plusDays(1).atStartOfDay())
-
-    /** Health Connect does the total, which removes duplicates between a phone and a watch. */
-    suspend fun steps(): Map<LocalDate, Long> =
-        client.aggregateGroupByPeriod(
-            AggregateGroupByPeriodRequest(
-                metrics = setOf(StepsRecord.COUNT_TOTAL),
-                timeRangeFilter = timeRange,
-                timeRangeSlicer = Period.ofDays(1),
-            ),
-        ).mapNotNull { day ->
-            day.result[StepsRecord.COUNT_TOTAL]?.let { day.startTime.toLocalDate() to it }
-        }.toMap()
 
     suspend fun firstWeightsKg(): Map<LocalDate, Double> =
         readAll<WeightRecord>()

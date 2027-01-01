@@ -55,12 +55,12 @@ class HealthConnectAccessTest {
     }
 
     @Test
-    fun permissionsRefusedPartialOrGranted() = runTest {
+    fun permissionRefusedOrGranted() = runTest {
         assertEquals(emptySet<HealthMetric>(), source().grantedMetrics())
         assertEquals(setOf(HealthMetric.WEIGHT), source("READ_WEIGHT", "READ_SLEEP").grantedMetrics())
         assertEquals(
             HealthMetric.entries.toSet(),
-            source("READ_STEPS", "READ_WEIGHT").grantedMetrics(),
+            source("READ_WEIGHT").grantedMetrics(),
         )
     }
 
@@ -77,11 +77,11 @@ class HealthConnectAccessTest {
     }
 
     @Test
-    fun permissionRequestAsksForTheTwoReadPermissionsOnly() {
+    fun permissionRequestAsksForTheWeightOnly() {
         val intent = source().permissionRequest().createIntent(context, HealthMetric.entries.toSet())
 
         assertEquals(
-            setOf("READ_STEPS", "READ_WEIGHT").map(::permission).toSet(),
+            setOf("READ_WEIGHT").map(::permission).toSet(),
             intent.getStringArrayExtra("androidx.activity.result.contract.extra.PERMISSIONS")?.toSet(),
         )
     }

@@ -47,7 +47,7 @@ enum class HealthAvailability {
 }
 
 /** One metric = one read permission. */
-enum class HealthMetric { STEPS, WEIGHT }
+enum class HealthMetric { WEIGHT }
 
 /** The source failed. The message never contains health data. */
 class HealthSourceException(cause: Throwable) : Exception("Health source call failed", cause)

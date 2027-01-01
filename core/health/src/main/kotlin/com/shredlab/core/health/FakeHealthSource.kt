@@ -49,12 +49,9 @@ class FakeHealthSource(
             .map { daysAgo -> scenario.day(today.minusDays(daysAgo.toLong()), daysAgo) }
             .filter { it.date in from..to }
             .map { day ->
-                day.copy(
-                    steps = day.steps.takeIf { HealthMetric.STEPS in metrics },
-                    weightKg = day.weightKg.takeIf { HealthMetric.WEIGHT in metrics },
-                )
+                day.copy(weightKg = day.weightKg.takeIf { HealthMetric.WEIGHT in metrics })
             }
-            .filter { it.steps != null || it.weightKg != null }
+            .filter { it.weightKg != null }
         return HealthReading(metrics, days)
     }
 }

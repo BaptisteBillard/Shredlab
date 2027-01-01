@@ -23,11 +23,9 @@ import kotlin.reflect.KClass
 internal class FakeHealthConnectClient(
     private val permissions: () -> Set<String>,
     private val records: List<Record> = emptyList(),
-    private val stepBuckets: List<AggregationResultGroupedByPeriod> = emptyList(),
     private val pageSize: Int = 1000,
 ) : HealthConnectClient, PermissionController {
     val recordRequests = mutableListOf<ReadRecordsRequest<*>>()
-    val stepRequests = mutableListOf<AggregateGroupByPeriodRequest>()
 
     override val permissionController: PermissionController = this
     override val features: HealthConnectFeatures get() = notExpected()
@@ -47,10 +45,7 @@ internal class FakeHealthConnectClient(
 
     override suspend fun aggregateGroupByPeriod(
         request: AggregateGroupByPeriodRequest,
-    ): List<AggregationResultGroupedByPeriod> {
-        stepRequests += request
-        return stepBuckets
-    }
+    ): List<AggregationResultGroupedByPeriod> = notExpected()
 
     override suspend fun revokeAllPermissions() = notExpected()
     override suspend fun insertRecords(records: List<Record>): InsertRecordsResponse = notExpected()

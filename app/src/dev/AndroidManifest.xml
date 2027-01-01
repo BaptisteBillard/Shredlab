@@ -4,9 +4,6 @@
 
     <!-- `dev` uses invented data: it must not be able to read real health data. -->
     <uses-permission
-        android:name="android.permission.health.READ_STEPS"
-        tools:node="remove" />
-    <uses-permission
         android:name="android.permission.health.READ_WEIGHT"
         tools:node="remove" />
 

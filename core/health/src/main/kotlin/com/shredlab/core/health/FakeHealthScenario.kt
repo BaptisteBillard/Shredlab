@@ -23,7 +23,6 @@ enum class FakeHealthScenario(
         val variation = VARIATIONS[date.dayOfWeek.ordinal]
         return HealthDay(
             date = date,
-            steps = (9000L + variation * 800).takeUnless { hasGaps && daysAgo % 5 == 2 },
             weightKg = (CURRENT_WEIGHT_KG + weeklyLossKg / 7 * daysAgo + variation * 0.1)
                 .takeUnless { hasGaps && daysAgo % 3 != 0 },
         )

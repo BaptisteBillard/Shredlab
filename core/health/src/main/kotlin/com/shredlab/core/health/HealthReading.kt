@@ -9,10 +9,9 @@ import java.time.LocalDate
  */
 data class HealthReading(val metrics: Set<HealthMetric>, val days: List<HealthDay>)
 
-/** Totals of one day. Null means no data, which is different from zero. */
+/** Data of one day. Null means no data, which is different from zero. */
 data class HealthDay(
     val date: LocalDate,
-    val steps: Long? = null,
     /** First weigh-in of the day. */
     val weightKg: Double? = null,
 )

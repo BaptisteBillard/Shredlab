@@ -1,18 +1,12 @@
 package com.shredlab.core.health
 
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.aggregate.AggregationResult
-import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
 import androidx.health.connect.client.records.Record
-import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
-import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
-import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Mass
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.Period
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -87,43 +81,6 @@ class HealthConnectReadingTest {
     }
 
     @Test
-    fun stepsComeFromTheDailyAggregate() = runTest {
-        val client = client(
-            stepBuckets = listOf(
-                bucket(monday, mapOf("Steps_count_total" to 9000L)),
-                bucket(tuesday, emptyMap()),
-            ),
-        )
-
-        assertEquals(listOf(HealthDay(monday, steps = 9000L)), source(client).readDays(monday, tuesday).days)
-        assertEquals(
-            AggregateGroupByPeriodRequest(
-                metrics = setOf(StepsRecord.COUNT_TOTAL),
-                timeRangeFilter = TimeRangeFilter.between(
-                    LocalDateTime.parse("2026-03-09T00:00"),
-                    LocalDateTime.parse("2026-03-11T00:00"),
-                ),
-                timeRangeSlicer = Period.ofDays(1),
-            ),
-            client.stepRequests.single(),
-        )
-    }
-
-    @Test
-    fun onlyGrantedMetricsAreRead() = runTest {
-        val client = client(
-            records = listOf(weighIn("2026-03-09T07:00", kg = 80.0)),
-            granted = setOf("READ_WEIGHT"),
-        )
-        val reading = source(client).readDays(monday, tuesday)
-
-        assertEquals(setOf(HealthMetric.WEIGHT), reading.metrics)
-        assertEquals(80.0, reading.days.single().weightKg)
-        assertEquals(listOf(WeightRecord::class), client.recordRequests.map { it.recordType })
-        assertTrue(client.stepRequests.isEmpty())
-    }
-
-    @Test
     fun nothingIsReadWithoutPermission() = runTest {
         val client = client(records = listOf(weighIn("2026-03-09T07:00", kg = 80.0)), granted = emptySet())
 
@@ -142,13 +99,11 @@ class HealthConnectReadingTest {
 
     private fun client(
         records: List<Record> = emptyList(),
-        stepBuckets: List<AggregationResultGroupedByPeriod> = emptyList(),
-        granted: Set<String> = setOf("READ_STEPS", "READ_WEIGHT"),
+        granted: Set<String> = setOf("READ_WEIGHT"),
         pageSize: Int = 1000,
     ) = FakeHealthConnectClient(
         permissions = { granted.map { "android.permission.health.$it" }.toSet() },
         records = records,
-        stepBuckets = stepBuckets,
         pageSize = pageSize,
     )
 
@@ -156,10 +111,4 @@ class HealthConnectReadingTest {
         val time: ZonedDateTime = LocalDateTime.parse(localTime).atZone(zone)
         return WeightRecord(time.toInstant(), time.offset, Mass.kilograms(kg), Metadata.manualEntry())
     }
-
-    private fun bucket(day: LocalDate, values: Map<String, Long>) = AggregationResultGroupedByPeriod(
-        AggregationResult(values, emptyMap(), emptySet()),
-        day.atStartOfDay(),
-        day.plusDays(1).atStartOfDay(),
-    )
 }
