@@ -21,10 +21,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.shredlab.app.health.HealthScreen
+import com.shredlab.app.health.HealthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShredlabApp() {
+fun ShredlabApp(health: HealthViewModel) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -52,8 +54,13 @@ fun ShredlabApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             Destination.entries.forEach { destination ->
-                // Empty for now: each screen gets its content in its own PR (docs/BACKLOG.md).
-                composable(destination.route) { Box(Modifier.fillMaxSize()) }
+                composable(destination.route) {
+                    when (destination) {
+                        Destination.HEALTH -> HealthScreen(health)
+                        // Empty for now: each screen gets its content in its own PR (docs/BACKLOG.md).
+                        else -> Box(Modifier.fillMaxSize())
+                    }
+                }
             }
         }
     }

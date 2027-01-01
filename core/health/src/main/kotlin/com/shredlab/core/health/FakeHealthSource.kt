@@ -54,4 +54,6 @@ class FakeHealthSource(
             .filter { it.weightKg != null }
         return HealthReading(metrics, days)
     }
+
+    override suspend fun externalScreen(): Intent? = null
 }

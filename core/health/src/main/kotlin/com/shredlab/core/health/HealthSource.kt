@@ -1,5 +1,6 @@
 package com.shredlab.core.health
 
+import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 import java.time.LocalDate
 
@@ -29,6 +30,12 @@ interface HealthSource {
      * @throws HealthSourceException if the source fails while reading.
      */
     suspend fun readDays(from: LocalDate, to: LocalDate): HealthReading
+
+    /**
+     * Screen outside the app where the user can fix the current [availability]: install or update the
+     * provider, or change its settings. Null when there is none.
+     */
+    suspend fun externalScreen(): Intent?
 
     companion object {
         /** Without an extra permission, a source gives access to this many days before the authorization. */

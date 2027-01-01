@@ -11,6 +11,28 @@
     <string name="settings_title">Réglages</string>
     <string name="settings_label">Réglages</string>
 
+    <string name="health_checking">Vérification en cours…</string>
+    <string name="health_synced">Poids synchronisé</string>
+    <string name="health_synced_text">Shredlab lit votre poids dans Health Connect à chaque ouverture, ou quand vous le demandez ici.</string>
+    <string name="health_update_required">Health Connect à installer ou à mettre à jour</string>
+    <string name="health_update_required_text">Installez ou mettez à jour Health Connect, puis revenez dans Shredlab.</string>
+    <string name="health_unavailable">Health Connect indisponible</string>
+    <string name="health_unavailable_text">Ce téléphone ou ce profil ne permet pas d’utiliser Health Connect.</string>
+    <string name="health_permission_missing">Autorisation nécessaire</string>
+    <string name="health_permission_missing_text">Shredlab a besoin de lire votre poids. Si aucune demande ne s’affiche, accordez l’autorisation dans Health Connect.</string>
+    <string name="health_failed">Lecture impossible</string>
+    <string name="health_failed_text">Health Connect n’a pas répondu. Vos données déjà enregistrées sont conservées.</string>
+    <string name="health_allow">Autoriser la lecture du poids</string>
+    <string name="health_sync">Synchroniser</string>
+    <string name="health_syncing">Synchronisation…</string>
+    <string name="health_install">Installer ou mettre à jour</string>
+    <string name="health_open">Ouvrir Health Connect</string>
+    <string name="health_open_failed">Impossible d’ouvrir cet écran sur ce téléphone.</string>
+    <string name="health_never_synced">Jamais synchronisé</string>
+    <string name="health_last_sync">Dernière synchronisation : %1$s</string>
+    <string name="health_no_weigh_in">Aucune pesée enregistrée</string>
+    <string name="health_latest_weigh_in">Dernière pesée : %1$.1f kg, le %2$s</string>
+
     <string name="health_rationale_title">Vos données de santé</string>
     <string name="health_rationale_intro">Shredlab lit votre poids dans Health Connect pour calculer et expliquer votre cible calorique.</string>
     <string name="health_rationale_weight">Poids : première pesée de chaque jour, pour suivre votre tendance.</string>

@@ -2,6 +2,7 @@ package com.shredlab.core.health
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.RemoteException
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.health.connect.client.HealthConnectClient
@@ -50,6 +51,17 @@ class HealthConnectSource internal constructor(
                 days = weights.toSortedMap().map { (date, kg) -> HealthDay(date, kg) },
             )
         }
+    }
+
+    override suspend fun externalScreen(): Intent? = when (availability()) {
+        HealthAvailability.AVAILABLE -> Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
+        HealthAvailability.UPDATE_REQUIRED -> Intent(Intent.ACTION_VIEW, Uri.parse(PROVIDER_STORE_PAGE))
+        HealthAvailability.UNAVAILABLE -> null
+    }
+
+    private companion object {
+        const val PROVIDER_STORE_PAGE =
+            "https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata"
     }
 
     private inline fun <T> calling(block: () -> T): T =
