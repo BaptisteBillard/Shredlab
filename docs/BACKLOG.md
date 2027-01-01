@@ -1,10 +1,10 @@
 # Shredlab : plan de la V1
 
 Ce plan découpe `docs/SPEC.md` en 12 PR. Une section = une issue = une PR.
-Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Aucune question n'est ouverte à ce jour.
+Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Questions ouvertes : Q26 et Q27.
 
 ## Principes de découpage
-- **`core/rules` à part.** Les règles sont livrées dans trois PR dédiées (02, 03, 10), qui ne modifient que ce module et ses tests. Les autres PR appellent les règles sans en contenir.
+- **`core/rules` à part.** Les règles sont livrées dans des PR dédiées (02, 02 bis, 03, 10), qui ne modifient que ce module, ses tests et les documents. Les autres PR appellent les règles sans en contenir.
 - **La sèche d'abord.** L'application est utilisable de bout en bout dès la PR 08, avec un seul mode.
 - **Un composant par décision.** Les composants listés dans « Décisions provisoires » de la spécification ont chacun leur interface, leur fichier et leurs tests aux limites. Un seul fichier les assemble, un seul contient les valeurs par défaut.
 - **Un mode n'est proposé à l'écran que lorsque sa règle existe.**
@@ -16,7 +16,8 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 | --- | --- | --- |
 | 01 | Socle du projet | – |
 | 02 | Règles communes (`core/rules`) | 01 |
-| 03 | Règles de la sèche (`core/rules`) | 02 |
+| 02 bis | Révision : poids et volume seulement (documents, `core/rules`) | 02 |
+| 03 | Règles de la sèche (`core/rules`) | 02 bis |
 | 04 | Base de données | 01 |
 | 05 | Source de santé (`core/health`) | 01 |
 | 06 | Synchronisation et écran Connexion santé | 04, 05 |
@@ -33,7 +34,12 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 
 **Jalon 3, après la PR 12 :** V1 terminée.
 
-Les PR 02, 04 et 05 peuvent avancer en parallèle après la PR 01.
+## Ordre de travail
+1. Fusionner 02 bis, puis 04, puis 05. 04 et 05 modifient toutes deux `gradle/libs.versions.toml` : la seconde fusionnée garde les lignes des deux.
+2. 03 et 06, en parallèle.
+3. 07 (après la réponse à Q26), puis 08 : première version à essayer sur téléphone.
+4. 09 et 10, en parallèle.
+5. 11 (après la réponse à Q27), puis 12.
 
 ## Détail
 
@@ -55,34 +61,43 @@ Dépend de : 01
 
 **Contenu**
 - Types d'entrée et de sortie, raison de la cible, version des règles, fichier des paramètres par défaut, point d'assemblage.
-- Tendance et dépense : `DayCompletenessRule`, `WeightTrendEstimator`, `ExpenditureEstimator`.
-- Cible et macros : formule de la cible, plancher Mifflin-St Jeor, `TargetLimiter`, `MacroSplitter`.
-- Conditions du bilan : `ReviewSchedule`.
+- Tendance et dépense : `WeightTrendEstimator`, `ExpenditureEstimator`.
+- Cible : plancher Mifflin-St Jeor, `TargetLimiter`.
+- Conditions du bilan : `ReviewSchedule`, `StableWeightRule`.
 
 **Vérification**
-- Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours complets sur 14, jours 6, 7, 13 et 14.
-- Journée en cours exclue, correction manuelle prioritaire, une raison distincte par blocage.
-- Plancher homme et femme, prioritaire sur la limite de 200 kcal ; glucides jamais négatifs ; total des macros égal à la cible, à l'arrondi près.
+- Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours avec une cible sur 14, jours 4, 5, 6, 7, 13 et 14, seuil de poids stabilisé.
+- Journée en cours exclue, une raison distincte par blocage.
+- Plancher homme et femme, prioritaire sur la limite de 200 kcal.
 - Un composant se remplace par un faux dans un test.
 
-### 03. Règles de la sèche (`core/rules`)
+### 02 bis. Révision : poids et volume seulement
 Dépend de : 02
 
 **Contenu**
-- `CuttingRule` : garder, baisser, remonter selon le rythme.
-- `CuttingAlerts` : pas, ressenti, volume.
-- `CuttingPriority` : ordre des situations.
+- Documents : ni nourriture consommée, ni macros, ni pas, ni ressenti, ni rythme visé.
+- `core/rules` : la dépense se déduit des cibles en vigueur ; les composants devenus inutiles sont supprimés.
 
 **Vérification**
-- Tests à chaque seuil du tableau, zone de 0,85 % à 1 % comprise.
-- Chaque alerte seule, puis combinées ; données d'alerte absentes.
-- Contradiction entre tableau et formule : calories gardées, avec explication.
+- Tests des règles restantes, version des règles augmentée.
+
+### 03. Règles de la sèche (`core/rules`)
+Dépend de : 02 bis
+
+**Contenu**
+- `CuttingRule` : garder, baisser, remonter selon le rythme.
+
+**Vérification**
+- Tests à chaque seuil du tableau.
+- Pesées manquantes : aucun changement, avec explication.
+- Première baisse de 200 kcal au début de la phase.
 
 ### 04. Base de données
 Dépend de : 01
 
 **Contenu**
 - Schéma Room version 1 : les six tables, avec identifiant utilisateur partout, DAO, export du schéma.
+- `daily_metrics` : date et poids. Séances : date et séries par muscle.
 - Dépôts et conversions vers `core/domain`, paramètres modifiés lus dans `user_profile`.
 
 **Vérification**
@@ -94,22 +109,21 @@ Dépend de : 01
 
 **Contenu**
 - Interface `HealthSource` et implémentation factice, avec scénarios (sèche normale, données manquantes, perte rapide).
-- Health Connect : disponibilité, trois permissions de lecture, écran de justification exigé par Android.
-- Health Connect : lecture de la nutrition, des pas agrégés et de la première pesée du jour.
+- Health Connect : disponibilité, une seule permission, la lecture du poids, écran de justification exigé par Android.
+- Health Connect : lecture de la première pesée du jour.
 
 **Vérification**
 - `dev` fonctionne sans Health Connect.
-- Health Connect absent ou à mettre à jour, permission refusée ou partielle.
+- Health Connect absent ou à mettre à jour, permission refusée.
 - Regroupement par jour, fuseau et changement d'heure, pagination.
-- Essai sur téléphone avec Yazio : calories et macros bien lues.
+- Essai sur téléphone : poids bien lu (possible avec l'écran de la PR 06).
 
 ### 06. Synchronisation et écran Connexion santé
 Dépend de : 04, 05
 
 **Contenu**
-- Synchronisation vers `daily_metrics` à l'ouverture et à la demande, date de dernière synchronisation.
+- Synchronisation du poids vers `daily_metrics` à l'ouverture et à la demande, date de dernière synchronisation.
 - Écran Connexion santé.
-- Correction manuelle d'une journée complète.
 
 **Vérification**
 - Relancer ne crée pas de doublon ; une correction ou suppression à la source est reprise.
@@ -119,11 +133,13 @@ Dépend de : 04, 05
 Dépend de : 03, 06
 
 **Contenu**
-- Réglages : taille, date de naissance, sexe, rythme visé.
-- Démarrer la sèche : rythme visé, poids de référence, cible de départ.
+- Réglages : taille, date de naissance, sexe.
+- Démarrer la sèche : poids de référence, cible de départ. Au premier lancement, saisie manuelle de la première cible (Q25).
+- Calories supposées consommées chaque jour : cible acceptée en vigueur, transmise aux règles.
 - Cas d'usage du bilan : rassemble les données, appelle les règles, enregistre la proposition.
 
 **Vérification**
+- Première cible saisie appliquée telle quelle, refusée sous le plancher.
 - Saisie invalide refusée ; valeurs conservées après redémarrage.
 - Chaque cible est enregistrée avec raison, version des règles et paramètres.
 - Rejouer un bilan ne crée pas de doublon ; données insuffisantes expliquées.
@@ -132,7 +148,7 @@ Dépend de : 03, 06
 Dépend de : 07
 
 **Contenu**
-- Cible et macros, consommé, pas, poids et tendance, date du prochain bilan, raison de la cible.
+- Cible, poids et tendance, date du prochain bilan, raison de la cible.
 - Accepter la cible proposée ou garder l'ancienne.
 
 **Vérification**
@@ -143,20 +159,20 @@ Dépend de : 07
 Dépend de : 08
 
 **Contenu**
-- Écran Ajouter une séance : date, séries par muscle, ressenti, commentaire.
+- Écran Ajouter une séance : date, séries par muscle.
 - Modification et suppression d'une séance.
-- Ressenti et volume transmis au bilan, alertes affichées.
+- Archivage seulement : le volume n'entre dans aucune règle.
 
 **Vérification**
-- Ressenti limité de 1 à 10, commentaire facultatif, plusieurs séances le même jour.
-- Une baisse de ressenti ou de volume bloque bien une baisse de calories, de la saisie à l'écran Aujourd'hui.
+- Nombre de séries invalide refusé, plusieurs séances le même jour.
+- Une séance enregistrée, modifiée ou supprimée se relit correctement après redémarrage.
 
 ### 10. Règles des autres modes (`core/rules`)
 Dépend de : 03
 
 **Contenu**
 - `MaintenanceRule`.
-- `StableWeightRule` et `ReverseDietRule`, retour direct au maintien compris.
+- `ReverseDietRule`, retour direct au maintien compris.
 - `BulkingRule`.
 
 **Vérification**
@@ -169,7 +185,7 @@ Dépend de : 09, 10
 
 **Contenu**
 - Choix entre les quatre modes, cible de départ de chacun.
-- Suggestions : pause au maintien au plancher ou sur alerte, passage au maintien en fin de reverse diet.
+- Suggestions : pause au maintien au plancher, passage au maintien en fin de reverse diet.
 - Réglages : tous les paramètres des règles, retour aux valeurs par défaut.
 
 **Vérification**
@@ -180,7 +196,7 @@ Dépend de : 09, 10
 Dépend de : 11
 
 **Contenu**
-- Écran Évolution : courbes de poids, calories, pas, volume et ressenti (Vico).
+- Écran Évolution : courbes de poids, cible calorique et volume par muscle (Vico).
 - Export : copie du fichier SQLite vers un emplacement choisi par l'utilisateur, sans import.
 - Recette sur téléphone en `staging`, corrections mineures, version `prod` en APK signé, clé hors du dépôt.
 
@@ -190,7 +206,7 @@ Dépend de : 11
 - Liste de recette suivie avec Health Connect réel.
 
 ## Hors V1
-Import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les notifications ne figurent pas dans la spécification et ne sont donc pas prévues.
+Suivi de la nourriture consommée (Yazio ou autre), macronutriments, alertes sur le volume, pas, ressenti et commentaire de séance, rythme visé, import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les notifications ne figurent pas dans la spécification et ne sont donc pas prévues.
 
 ## Réponses et questions
 
@@ -199,29 +215,36 @@ Import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les
 | --- | --- |
 | Q1. Nom de la spécification | Renommée en `docs/SPEC.md` |
 | Q2. Dépendances ajoutées | Acceptées : Navigation Compose, KSP, kotlinx.serialization, JUnit, coroutines-test, Room testing, Robolectric |
-| Q3. Permissions santé | Trois lectures seulement, synchronisation à l'ouverture et à la demande |
+| Q3. Permissions santé | Une lecture seulement (poids), synchronisation à l'ouverture et à la demande |
 | Q4. Validation de la cible | L'utilisateur accepte ou garde l'ancienne |
 | Q5. Poids visé et fin de phase | Non enregistrés : l'utilisateur juge et change de mode |
-| Q6. Source de nutrition | Yazio, via Health Connect |
+| Q6. Source de nutrition | Aucune : les calories consommées sont supposées égales à la cible. Remplace la première réponse (Yazio, via Health Connect). Macronutriments retirés |
 | Q15. Séances | Plusieurs par jour possibles, modifiables et supprimables |
 | Q22. Bornes des paramètres | Tout est réglable dans des bornes raisonnables ; plancher non désactivable |
 | Q23. Export | Copie du fichier SQLite, sans import ; sauvegarde automatique Android désactivée |
 | Q24. Installation | APK installé directement, clé de signature hors du dépôt |
+| Q25. Toute première cible | Saisie manuelle au premier lancement |
+| Données suivies | Poids et volume d'entraînement par muscle uniquement. Seul le poids sert au calcul ; le volume est archivé |
+
+### Questions ouvertes
+**Q26. Premier lancement sans assez de pesées (avant la PR 07).** Le plancher de sécurité demande un poids tendance, donc 3 pesées sur 5 jours. Que faire s'il en manque ?
+- Demander aussi le poids du jour au premier lancement, pour calculer le plancher (recommandé).
+- Attendre 3 pesées avant de pouvoir commencer.
+
+**Q27. Passage au maintien sans dépense estimée (avant la PR 11).** L'estimation demande 10 jours avec une cible sur 14, et des pesées aux deux bouts de la période. Quelle cible de départ sinon ?
+- Garder la dernière cible jusqu'à ce que l'estimation soit possible (recommandé).
+- Demander une saisie manuelle.
 
 ### Décisions provisoires
 L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature quand elle existe, et faciles à modifier. Le détail est dans « Décisions provisoires » de `docs/SPEC.md`.
 
 | Question | Composant |
 | --- | --- |
-| Q7. Journée complète | `DayCompletenessRule` |
 | Q8. Démarrage sans assez de données | `ExpenditureEstimator` |
 | Q9. Base des pourcentages | `WeightTrendEstimator` |
 | Q10. Limite de 200 kcal et changement de mode | `TargetLimiter` |
-| Q11. Glucides négatifs | `MacroSplitter` |
 | Q12. Quatorze premiers jours | `ReviewSchedule` |
 | Q13, Q14. Zone non couverte et montant en sèche | `CuttingRule` |
-| Q16. Fenêtres des alertes | `CuttingAlerts` |
-| Q17. Priorité des situations | `CuttingPriority` |
 | Q18. Maintien | `MaintenanceRule` |
 | Q19. Poids stable | `StableWeightRule` |
 | Q20. Zones non couvertes en reverse diet | `ReverseDietRule` |

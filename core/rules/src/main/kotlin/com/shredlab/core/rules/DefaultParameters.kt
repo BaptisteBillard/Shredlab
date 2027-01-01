@@ -1,0 +1,22 @@
+package com.shredlab.core.rules
+
+/** The only place where rule values are written. See `docs/SPEC.md` for where they come from. */
+val DEFAULT_PARAMETERS = RuleParameters(
+    trendWindowDays = 5,
+    trendMinWeighIns = 3,
+    observationWindowDays = 14,
+    observationMinTargetDays = 10,
+    energyPerKgKcal = 7700.0,
+    maxChangePerReviewKcal = 200,
+    bmrPerKgKcal = 10.0,
+    bmrPerCmKcal = 6.25,
+    bmrPerYearKcal = 5.0,
+    bmrMaleOffsetKcal = 5.0,
+    bmrFemaleOffsetKcal = -161.0,
+    reviewIntervalDays = 7,
+    phaseLockDays = 14,
+    stabilityWindowDays = 5,
+    stabilityMinWeighIns = 3,
+    stableWeightMaxKgPerWeek = 0.25,
+    weighInOutlierKg = 1.0,
+)
