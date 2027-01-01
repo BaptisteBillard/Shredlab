@@ -3,7 +3,7 @@
 ## But
 Donner un objectif calorique qui s'ajuste selon l'évolution du poids, avec une raison claire, selon le mode choisi. Un seul utilisateur en V1, mais chaque table porte un identifiant utilisateur.
 
-**Deux données seulement :** le poids, lu dans Health Connect, et le volume d'entraînement par muscle, saisi à la main. Seul le poids sert au calcul de la cible. Le volume est enregistré et affiché, pour archive et pour de futures fonctionnalités : il n'entre dans aucune règle.
+**Deux données seulement :** le poids, lu dans Health Connect ou saisi à la main, et le volume d'entraînement par muscle, saisi à la main. Seul le poids sert au calcul de la cible. Le volume est enregistré et affiché, pour archive et pour de futures fonctionnalités : il n'entre dans aucune règle.
 
 **Hypothèse de base :** la nourriture consommée n'est ni saisie ni lue. Chaque jour, l'application considère que les calories consommées sont égales à la cible acceptée en vigueur ce jour-là. La répartition en macronutriments n'est pas prise en compte.
 
@@ -14,16 +14,19 @@ Kotlin, Jetpack Compose, Material 3, MVVM, Hilt, Coroutines/Flow, Room, DataStor
 | Donnée | Source | Traitement |
 | --- | --- | --- |
 | Calories consommées | Aucune source : égales à la cible en vigueur | Par jour, déduites de `calorie_target` |
-| Poids | Health Connect (`WeightRecord`) | Première pesée du jour |
+| Poids | Health Connect (`WeightRecord`) ou saisie manuelle | Première pesée du jour ; le poids saisi l'emporte |
 | Séances | Saisie manuelle (import CSV Hevy plus tard) | Nombre de séries par muscle |
 
 Muscles : pectoraux, dos, biceps, triceps, épaules, abdominaux, jambes.
+Poids saisi : un seul par jour, pour aujourd'hui ou un jour passé. Il remplace le poids lu ce jour-là dans tous les calculs, et aucune synchronisation ne l'efface. Le supprimer fait revenir le poids lu, s'il existe. Shredlab n'écrit jamais dans Health Connect.
+
 La lecture Health Connect remonte par défaut à 30 jours avant l'autorisation.
 Permissions : lecture du poids uniquement. Synchronisation à l'ouverture de l'application et à la demande, jamais en arrière-plan.
 
 ## Écrans
 - Connexion santé : disponibilité de Health Connect, permissions, état et dernière synchronisation.
 - Aujourd'hui : cible, poids et tendance, date du prochain bilan, raison de la cible.
+- Saisir un poids : date, poids. Ajouter, modifier ou supprimer le poids saisi d'un jour ; accessible depuis Aujourd'hui.
 - Ajouter une séance : date, séries par muscle. Plusieurs séances le même jour sont possibles ; une séance peut être modifiée ou supprimée.
 - Évolution : courbes de poids, cible calorique, volume par muscle.
 - Réglages : mode, tous les paramètres, taille, date de naissance, sexe, export de la base. Tous les paramètres des règles sont réglables, chacun dans des bornes raisonnables ; le plancher de sécurité ne peut pas être désactivé.
@@ -93,7 +96,7 @@ Poids stabilisé ou en baisse : ajouter 200 kcal. Hausse d'au moins 0,25 kg et d
 | Table | Champs principaux |
 | --- | --- |
 | `user_profile` | utilisateur, taille, date de naissance, sexe, paramètres des règles |
-| `daily_metrics` | date, poids |
+| `daily_metrics` | date, poids lu, poids saisi |
 | `workout_session` | date |
 | `session_volume` | séance, muscle, séries |
 | `phase` | mode, début, poids de référence |

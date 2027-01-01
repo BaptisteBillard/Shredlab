@@ -1,6 +1,6 @@
 # Shredlab : plan de la V1
 
-Ce plan découpe `docs/SPEC.md` en 12 PR. Une section = une issue = une PR.
+Ce plan découpe `docs/SPEC.md` en 12 PR, plus deux ajouts (02 bis et 06 bis). Une section = une issue = une PR.
 Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Questions ouvertes : Q26 et Q27.
 
 ## Principes de découpage
@@ -21,7 +21,8 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 | 04 | Base de données | 01 |
 | 05 | Source de santé (`core/health`) | 01 |
 | 06 | Synchronisation et écran Connexion santé | 04, 05 |
-| 07 | Profil, démarrage de la sèche et bilan | 03, 06 |
+| 06 bis | Saisie manuelle du poids | 06 |
+| 07 | Profil, démarrage de la sèche et bilan | 03, 06 bis |
 | 08 | Écran Aujourd'hui | 07 |
 | 09 | Séances | 08 |
 | 10 | Règles des autres modes (`core/rules`) | 03 |
@@ -36,7 +37,7 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 
 ## Ordre de travail
 1. Fusionner 02 bis, puis 04, puis 05. 04 et 05 modifient toutes deux `gradle/libs.versions.toml` : la seconde fusionnée garde les lignes des deux.
-2. 03 et 06, en parallèle.
+2. 03 et 06, en parallèle, puis 06 bis.
 3. 07 (après la réponse à Q26), puis 08 : première version à essayer sur téléphone.
 4. 09 et 10, en parallèle.
 5. 11 (après la réponse à Q27), puis 12.
@@ -129,8 +130,21 @@ Dépend de : 04, 05
 - Relancer ne crée pas de doublon ; une correction ou suppression à la source est reprise.
 - L'écran couvre tous les états de Health Connect prévus à la PR 05.
 
+### 06 bis. Saisie manuelle du poids
+Dépend de : 06
+
+**Contenu**
+- Base : poids saisi, séparé du poids lu ; schéma version 2 et sa migration.
+- Dépôt : un seul poids par jour pour le reste de l'application, le poids saisi en priorité.
+- Écran Saisir un poids, accessible depuis Aujourd'hui : ajouter, modifier, supprimer.
+
+**Vérification**
+- Migration testée : les poids déjà lus sont conservés.
+- Une synchronisation n'efface ni ne modifie un poids saisi ; le supprimer fait revenir le poids lu.
+- Saisie possible un jour sans pesée ; poids invalide et date future refusés ; valeurs conservées après redémarrage.
+
 ### 07. Profil, démarrage de la sèche et bilan
-Dépend de : 03, 06
+Dépend de : 03, 06 bis
 
 **Contenu**
 - Réglages : taille, date de naissance, sexe.
@@ -216,6 +230,7 @@ Suivi de la nourriture consommée (Yazio ou autre), macronutriments, alertes sur
 | Q1. Nom de la spécification | Renommée en `docs/SPEC.md` |
 | Q2. Dépendances ajoutées | Acceptées : Navigation Compose, KSP, kotlinx.serialization, JUnit, coroutines-test, Room testing, Robolectric |
 | Q3. Permissions santé | Une lecture seulement (poids), synchronisation à l'ouverture et à la demande |
+| Saisie du poids | Possible à la main, en plus de Health Connect ; le poids saisi l'emporte |
 | Q4. Validation de la cible | L'utilisateur accepte ou garde l'ancienne |
 | Q5. Poids visé et fin de phase | Non enregistrés : l'utilisateur juge et change de mode |
 | Q6. Source de nutrition | Aucune : les calories consommées sont supposées égales à la cible. Remplace la première réponse (Yazio, via Health Connect). Macronutriments retirés |
