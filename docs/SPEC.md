@@ -29,7 +29,7 @@ Permissions : lecture du poids uniquement. Synchronisation à l'ouverture de l'a
 - Saisir un poids : date, poids. Ajouter, modifier ou supprimer le poids saisi d'un jour ; accessible depuis Aujourd'hui.
 - Ajouter une séance : date, séries par muscle. Plusieurs séances le même jour sont possibles ; une séance peut être modifiée ou supprimée.
 - Évolution : courbes de poids, cible calorique, volume par muscle.
-- Réglages : mode, tous les paramètres, taille, date de naissance, sexe, export de la base. Tous les paramètres des règles sont réglables, chacun dans des bornes raisonnables ; le plancher de sécurité ne peut pas être désactivé.
+- Réglages : mode, tous les paramètres, export de la base. Tous les paramètres des règles sont réglables, chacun dans des bornes raisonnables.
 
 Export : copie du fichier SQLite, sans import en V1. La sauvegarde automatique Android est désactivée.
 
@@ -51,17 +51,15 @@ Au bilan, l'application propose une cible ; l'utilisateur l'accepte ou garde l'a
 1. Poids tendance : moyenne des 5 derniers jours, au moins 3 pesées.
 2. Rythme observé : évolution de la tendance sur 14 jours.
 3. Dépense estimée : moyenne des cibles en vigueur − (évolution de la tendance en kg × 7700 ÷ 14), sur les 14 derniers jours, journée en cours exclue. Au moins 10 jours avec une cible sur 14. Un écart entre la cible et ce qui est réellement mangé se retrouve dans cette estimation : elle sert à régler la cible, pas à mesurer la dépense réelle.
-4. Variation limitée à 200 kcal par bilan. Jamais sous le plancher de sécurité.
+4. Variation limitée à 200 kcal par bilan. Aucun plancher de sécurité : l'utilisateur juge lui-même quand la sèche suffit ou quand il mange trop peu, et l'interrompt.
 5. Sèche et prise de masse : au début du mode, l'application propose aussitôt de bouger la cible de 200 kcal par rapport à la précédente (voir le point 8 s'il n'y en a pas). Ensuite l'application vérifie chaque jour, et ne propose un changement qu'au moins 5 jours après le précédent.
 6. Reverse diet : bilan tous les 7 jours. Maintien : bilan tous les 7 jours, aucun changement pendant les 14 premiers jours.
 7. Aucun changement si les données manquent. Le respect de la cible n'est pas vérifié : il est supposé.
-8. Premier lancement : l'utilisateur saisit sa première cible, quel que soit le mode. Elle s'applique telle quelle, sans baisse ni hausse immédiate, mais jamais sous le plancher. Les règles du mode prennent ensuite le relais.
+8. Premier lancement : l'utilisateur saisit sa première cible, quel que soit le mode. Elle s'applique telle quelle, sans baisse ni hausse immédiate. Les règles du mode prennent ensuite le relais.
 
 Aucune variation de la cible ne s'applique sans la validation de l'utilisateur, y compris au début d'un mode. S'il refuse, l'ancienne cible reste et le délai avant la proposition suivante repart du jour du refus.
 
 Poids stabilisé : droite ajustée sur les pesées des 5 derniers jours (au moins 3), en écartant celles à plus de 1 kg de la droite tracée avec les autres ; le poids est stabilisé si la droite varie de moins de 0,25 kg par semaine. Le seuil et le nombre de jours sont des paramètres.
-
-Plancher de sécurité : métabolisme de base estimé (Mifflin-St Jeor). Homme : 10 × poids(kg) + 6,25 × taille(cm) − 5 × âge + 5. Femme : même formule avec − 161 au lieu de + 5. Au plancher, proposer une pause au maintien.
 
 ## Sèche
 | Situation | Proposition |
@@ -107,9 +105,9 @@ Ces choix complètent les règles ci-dessus et l'emportent en cas d'écart. Ils 
 
 | Composant | Décision provisoire | Appui |
 | --- | --- | --- |
-| `WeightTrendEstimator` | Rythme en % par semaine : évolution sur 14 jours ÷ 2, rapportée à la tendance du début de la fenêtre. Le poids tendance sert aussi au plancher. | Arbitraire. Les deux moyennes couvrent les mêmes jours de la semaine, ce qui limite l'effet du week-end [1] |
+| `WeightTrendEstimator` | Rythme en % par semaine : évolution sur 14 jours ÷ 2, rapportée à la tendance du début de la fenêtre. | Arbitraire. Les deux moyennes couvrent les mêmes jours de la semaine, ce qui limite l'effet du week-end [1] |
 | `ExpenditureEstimator` | Calories consommées = cible en vigueur. Sans assez de données : aucune estimation, et affichage de ce qui manque. La toute première cible est saisie par l'utilisateur. | Choix de l'utilisateur ; principe du bilan énergétique [2] |
-| `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. Le plancher l'emporte toujours. | Arbitraire |
+| `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. | Arbitraire |
 | `ReviewSchedule` | Le blocage des 14 premiers jours ne vaut que pour le maintien. | Choix de l'utilisateur |
 | `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. La perte par semaine se mesure sur la même droite de 5 jours que « Poids stabilisé », rapportée au poids tendance. | Choix de l'utilisateur |
 | `StableWeightRule` | Voir « Poids stabilisé ». Sur 5 jours, l'erreur est fréquente (environ 4 fois sur 10 sur des pesées simulées). | Choix de l'utilisateur |

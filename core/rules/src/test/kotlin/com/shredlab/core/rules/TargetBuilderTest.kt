@@ -5,7 +5,7 @@ import org.junit.Test
 
 class TargetBuilderTest {
     private fun build(raw: Double, previous: Int?, rules: RuleSet = RuleSet()) =
-        rules.targetBuilder.build(raw, previous, 80.0, MAN, TODAY, TargetSituation.PHASE_START)
+        rules.targetBuilder.build(raw, previous, TargetSituation.PHASE_START)
 
     @Test
     fun `a target records its reason, rules version and parameters`() {
@@ -19,13 +19,6 @@ class TargetBuilderTest {
             ),
             build(2000.0, null, RuleSet(parameters)),
         )
-    }
-
-    @Test
-    fun `the floor comes from the metabolic rate`() {
-        val target = build(1500.0, null)
-        assertEquals(1780, target.caloriesKcal)
-        assertEquals(setOf(TargetNote.AT_SAFETY_FLOOR), target.reason.notes)
     }
 
     @Test

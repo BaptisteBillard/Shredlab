@@ -31,7 +31,4 @@ enum class TargetSituation {
 enum class TargetNote {
     /** The change was cut down to the maximum allowed between two reviews. */
     REVIEW_STEP_LIMITED,
-
-    /** The target sits on the safety floor: a break at maintenance should be suggested. */
-    AT_SAFETY_FLOOR,
 }
