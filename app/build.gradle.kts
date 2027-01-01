@@ -38,6 +38,11 @@ android {
         }
     }
 
+    // Everything that reads Health Connect for real, shared by the two flavors that use it.
+    sourceSets {
+        listOf("staging", "prod").forEach { getByName(it).kotlin.directories.add("src/healthConnect/kotlin") }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -72,5 +77,6 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
 }
