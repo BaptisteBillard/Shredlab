@@ -1,6 +1,6 @@
 # Shredlab
 
-Application Android personnelle de coaching nutrition : Kotlin, Jetpack Compose, Hilt, Room, Health Connect.
+Application Android personnelle de coaching calorique : Kotlin, Jetpack Compose, Hilt, Room, Health Connect.
 La spécification complète est dans `docs/SPEC.md`. La lire avant toute tâche.
 
 ## Langue
@@ -17,6 +17,7 @@ Interface de l'application, issues et pull requests en français. Code et identi
 ./gradlew lintDevDebug test assembleDevDebug
 
 ## Règles
+- La nourriture consommée n'est ni saisie ni lue : elle est supposée égale à la cible en vigueur. Pas de macronutriments.
 - Accès aux données de santé uniquement via `HealthSource`.
 - Toute règle de calcul vit dans `core/rules`, avec tests unitaires. Aucun seuil écrit en dur ailleurs que dans le fichier des paramètres par défaut.
 - Chaque cible calorique enregistre sa raison, la version des règles et les paramètres utilisés.
