@@ -13,6 +13,7 @@ composeBom = "2026.06.01"
 activity = "1.13.1"
 navigationCompose = "2.9.8"
 healthConnect = "1.1.0"
+datastore = "1.2.1"
 room = "2.8.5"
 coroutines = "1.11.0"
 serialization = "1.13.0"
@@ -25,6 +26,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-health-connect-client = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

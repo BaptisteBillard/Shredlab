@@ -9,6 +9,7 @@ import androidx.health.connect.client.HealthConnectClient
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,6 +85,20 @@ class HealthConnectAccessTest {
             setOf("READ_WEIGHT").map(::permission).toSet(),
             intent.getStringArrayExtra("androidx.activity.result.contract.extra.PERMISSIONS")?.toSet(),
         )
+    }
+
+    @Test
+    fun externalScreenDependsOnTheStatus() = runTest {
+        assertEquals(
+            HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS,
+            source().externalScreen()?.action,
+        )
+        assertEquals(
+            "com.google.android.apps.healthdata",
+            source(status = HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED)
+                .externalScreen()?.data?.getQueryParameter("id"),
+        )
+        assertNull(source(status = HealthConnectClient.SDK_UNAVAILABLE).externalScreen())
     }
 
     private fun source(vararg granted: String, status: Int = HealthConnectClient.SDK_AVAILABLE) =

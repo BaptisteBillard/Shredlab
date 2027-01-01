@@ -21,6 +21,9 @@ interface DailyMetricsRepository {
     /** Days with a row only, oldest first. */
     fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>>
 
+    /** The most recent day with a weight. */
+    fun observeLatestWeighIn(): Flow<DailyMetrics?>
+
     /** Replaces these days, removed values included. */
     suspend fun save(days: List<DailyMetrics>)
 }

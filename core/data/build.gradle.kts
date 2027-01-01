@@ -33,7 +33,9 @@ room {
 
 dependencies {
     implementation(project(":core:domain"))
+    implementation(project(":core:health"))
 
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)

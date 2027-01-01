@@ -39,6 +39,9 @@ internal class RoomDailyMetricsRepository @Inject constructor(
     override fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>> =
         dao.observe(userId.value, from, to).map { days -> days.map { it.toDomain() } }
 
+    override fun observeLatestWeighIn(): Flow<DailyMetrics?> =
+        dao.observeLatestWeighIn(userId.value).map { it?.toDomain() }
+
     override suspend fun save(days: List<DailyMetrics>) =
         dao.upsert(days.map { it.toEntity(userId) })
 }
