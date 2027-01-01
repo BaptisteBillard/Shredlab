@@ -6,14 +6,13 @@ package com.shredlab.core.rules
  */
 class RuleSet(
     val parameters: RuleParameters = DEFAULT_PARAMETERS,
-    val basalMetabolicRate: BasalMetabolicRate = MifflinStJeorRate(parameters),
     val weightTrend: WeightTrendEstimator = DefaultWeightTrendEstimator(parameters),
     val expenditure: ExpenditureEstimator = DefaultExpenditureEstimator(parameters, weightTrend),
     targetLimiter: TargetLimiter = DefaultTargetLimiter(parameters),
     val stableWeight: StableWeightRule = DefaultStableWeightRule(parameters),
     val reviewSchedule: ReviewSchedule = DefaultReviewSchedule(parameters),
     val targetBuilder: TargetBuilder =
-        TargetBuilder(parameters, basalMetabolicRate, targetLimiter),
+        TargetBuilder(parameters, targetLimiter),
     val cutting: CuttingRule =
         DefaultCuttingRule(parameters, weightTrend, stableWeight, reviewSchedule, targetBuilder),
 )

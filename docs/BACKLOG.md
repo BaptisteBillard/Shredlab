@@ -1,7 +1,7 @@
 # Shredlab : plan de la V1
 
 Ce plan découpe `docs/SPEC.md` en 12 PR, plus deux ajouts (02 bis et 06 bis). Une section = une issue = une PR.
-Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Questions ouvertes : Q26 et Q27.
+Les références Q renvoient aux [réponses et questions](#réponses-et-questions) en fin de document. Question ouverte : Q27.
 
 ## Principes de découpage
 - **`core/rules` à part.** Les règles sont livrées dans des PR dédiées (02, 02 bis, 03, 10), qui ne modifient que ce module, ses tests et les documents. Les autres PR appellent les règles sans en contenir.
@@ -38,7 +38,7 @@ Les références Q renvoient aux [réponses et questions](#réponses-et-question
 ## Ordre de travail
 1. Fusionner 02 bis, puis 04, puis 05. 04 et 05 modifient toutes deux `gradle/libs.versions.toml` : la seconde fusionnée garde les lignes des deux.
 2. 03 et 06, en parallèle, puis 06 bis.
-3. 07 (après la réponse à Q26), puis 08 : première version à essayer sur téléphone.
+3. 07, puis 08 : première version à essayer sur téléphone.
 4. 09 et 10, en parallèle.
 5. 11 (après la réponse à Q27), puis 12.
 
@@ -63,13 +63,12 @@ Dépend de : 01
 **Contenu**
 - Types d'entrée et de sortie, raison de la cible, version des règles, fichier des paramètres par défaut, point d'assemblage.
 - Tendance et dépense : `WeightTrendEstimator`, `ExpenditureEstimator`.
-- Cible : plancher Mifflin-St Jeor, `TargetLimiter`.
+- Cible : plancher Mifflin-St Jeor et `TargetLimiter` (plancher retiré depuis, voir Q26).
 - Conditions du bilan : `ReviewSchedule`, `StableWeightRule`.
 
 **Vérification**
 - Tests aux limites : 2 et 3 pesées sur 5 jours, 9 et 10 jours avec une cible sur 14, jours 4, 5, 6, 7, 13 et 14, seuil de poids stabilisé.
 - Journée en cours exclue, une raison distincte par blocage.
-- Plancher homme et femme, prioritaire sur la limite de 200 kcal.
 - Un composant se remplace par un faux dans un test.
 
 ### 02 bis. Révision : poids et volume seulement
@@ -147,13 +146,12 @@ Dépend de : 06
 Dépend de : 03, 06 bis
 
 **Contenu**
-- Réglages : taille, date de naissance, sexe.
 - Démarrer la sèche : poids de référence, cible de départ. Au premier lancement, saisie manuelle de la première cible (Q25).
 - Calories supposées consommées chaque jour : cible acceptée en vigueur, transmise aux règles.
 - Cas d'usage du bilan : rassemble les données, appelle les règles, enregistre la proposition.
 
 **Vérification**
-- Première cible saisie appliquée telle quelle, refusée sous le plancher.
+- Première cible saisie appliquée telle quelle.
 - Saisie invalide refusée ; valeurs conservées après redémarrage.
 - Chaque cible est enregistrée avec raison, version des règles et paramètres.
 - Rejouer un bilan ne crée pas de doublon ; données insuffisantes expliquées.
@@ -199,12 +197,12 @@ Dépend de : 09, 10
 
 **Contenu**
 - Choix entre les quatre modes, cible de départ de chacun.
-- Suggestions : pause au maintien au plancher, passage au maintien en fin de reverse diet.
+- Suggestions : passage au maintien en fin de reverse diet.
 - Réglages : tous les paramètres des règles, retour aux valeurs par défaut.
 
 **Vérification**
 - Aucun changement de mode sans action de l'utilisateur.
-- Bornes de saisie, plancher non désactivable ; les cibles passées gardent leurs anciens paramètres.
+- Bornes de saisie ; les cibles passées gardent leurs anciens paramètres.
 
 ### 12. Évolution, export et version finale
 Dépend de : 11
@@ -231,21 +229,18 @@ Suivi de la nourriture consommée (Yazio ou autre), macronutriments, alertes sur
 | Q2. Dépendances ajoutées | Acceptées : Navigation Compose, KSP, kotlinx.serialization, JUnit, coroutines-test, Room testing, Robolectric |
 | Q3. Permissions santé | Une lecture seulement (poids), synchronisation à l'ouverture et à la demande |
 | Saisie du poids | Possible à la main, en plus de Health Connect ; le poids saisi l'emporte |
+| Q26. Plancher de sécurité | Aucun : l'utilisateur décide seul d'interrompre la sèche. La taille, la date de naissance et le sexe ne sont plus demandés |
 | Q4. Validation de la cible | L'utilisateur accepte ou garde l'ancienne |
 | Q5. Poids visé et fin de phase | Non enregistrés : l'utilisateur juge et change de mode |
 | Q6. Source de nutrition | Aucune : les calories consommées sont supposées égales à la cible. Remplace la première réponse (Yazio, via Health Connect). Macronutriments retirés |
 | Q15. Séances | Plusieurs par jour possibles, modifiables et supprimables |
-| Q22. Bornes des paramètres | Tout est réglable dans des bornes raisonnables ; plancher non désactivable |
+| Q22. Bornes des paramètres | Tout est réglable dans des bornes raisonnables |
 | Q23. Export | Copie du fichier SQLite, sans import ; sauvegarde automatique Android désactivée |
 | Q24. Installation | APK installé directement, clé de signature hors du dépôt |
 | Q25. Toute première cible | Saisie manuelle au premier lancement |
 | Données suivies | Poids et volume d'entraînement par muscle uniquement. Seul le poids sert au calcul ; le volume est archivé |
 
 ### Questions ouvertes
-**Q26. Premier lancement sans assez de pesées (avant la PR 07).** Le plancher de sécurité demande un poids tendance, donc 3 pesées sur 5 jours. Que faire s'il en manque ?
-- Demander aussi le poids du jour au premier lancement, pour calculer le plancher (recommandé).
-- Attendre 3 pesées avant de pouvoir commencer.
-
 **Q27. Passage au maintien sans dépense estimée (avant la PR 11).** L'estimation demande 10 jours avec une cible sur 14, et des pesées aux deux bouts de la période. Quelle cible de départ sinon ?
 - Garder la dernière cible jusqu'à ce que l'estimation soit possible (recommandé).
 - Demander une saisie manuelle.

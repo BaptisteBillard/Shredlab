@@ -29,7 +29,7 @@ class CuttingRuleTest {
         current: Int = 2400,
         rules: RuleSet = RuleSet(),
         lastChange: LocalDate? = null,
-    ) = rules.cutting.review(days, current, MAN, phaseStart, lastChange, TODAY)
+    ) = rules.cutting.review(days, current, phaseStart, lastChange, TODAY)
 
     private fun assertReviewed(
         calories: Int,
@@ -100,16 +100,8 @@ class CuttingRuleTest {
     }
 
     @Test
-    fun `the target never goes below the floor`() {
-        // The floor of MAN at 80 kg is 1780 kcal.
-        for (current in listOf(1900, 1780)) {
-            assertReviewed(
-                1780,
-                TargetSituation.CUTTING_TOO_SLOW,
-                review(line(0.0), current = current),
-                TargetNote.AT_SAFETY_FLOOR,
-            )
-        }
+    fun `the target keeps going down, however low it is`() {
+        assertReviewed(1000, TargetSituation.CUTTING_TOO_SLOW, review(line(0.0), current = 1200))
     }
 
     @Test
@@ -139,41 +131,21 @@ class CuttingRuleTest {
         )
     }
 
-    private fun start(days: List<DayData>, previous: Int, rules: RuleSet = RuleSet()) =
-        rules.cutting.start(days, previous, MAN, TODAY)
-
-    private fun started(calories: Int, parameters: RuleParameters, vararg notes: TargetNote) =
-        Estimate.Available(
-            CalorieTarget(
-                caloriesKcal = calories,
-                reason = TargetReason(TargetSituation.PHASE_START, notes.toSet()),
-                rulesVersion = RULES_VERSION,
-                parameters = parameters,
-            ),
-        )
+    private fun started(calories: Int, parameters: RuleParameters) = CalorieTarget(
+        caloriesKcal = calories,
+        reason = TargetReason(TargetSituation.PHASE_START),
+        rulesVersion = RULES_VERSION,
+        parameters = parameters,
+    )
 
     @Test
-    fun `the phase starts 200 kcal below the previous target, whatever the weight does`() {
-        for (rate in listOf(-2.0, 0.0, 2.0)) {
-            assertEquals(started(2300, DEFAULT_PARAMETERS), start(line(rate), 2500))
-        }
+    fun `the phase starts 200 kcal below the previous target, without any weigh-in`() {
+        assertEquals(started(2300, DEFAULT_PARAMETERS), RuleSet().cutting.start(2500))
     }
 
     @Test
-    fun `the starting target stops at the floor and ignores the limit between two reviews`() {
-        assertEquals(
-            started(1780, DEFAULT_PARAMETERS, TargetNote.AT_SAFETY_FLOOR),
-            start(line(0.0), 1900),
-        )
+    fun `the starting target ignores the limit between two reviews`() {
         val parameters = DEFAULT_PARAMETERS.copy(cuttingStepKcal = 300)
-        assertEquals(started(2200, parameters), start(line(0.0), 2500, RuleSet(parameters)))
-    }
-
-    @Test
-    fun `the phase cannot start without a trend weight`() {
-        assertEquals(
-            Estimate.Missing(listOf(MissingData.WeighIns(daysAgo(4), TODAY, found = 2, required = 3))),
-            start(line(0.0).take(2), 2500),
-        )
+        assertEquals(started(2200, parameters), RuleSet(parameters).cutting.start(2500))
     }
 }

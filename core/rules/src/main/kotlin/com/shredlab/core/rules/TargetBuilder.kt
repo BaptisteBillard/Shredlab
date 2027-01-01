@@ -1,27 +1,19 @@
 package com.shredlab.core.rules
 
-import java.time.LocalDate
-
 /** Last step shared by all modes: limits, and the trace stored with the target. */
 class TargetBuilder(
     private val parameters: RuleParameters,
-    private val basalMetabolicRate: BasalMetabolicRate,
     private val limiter: TargetLimiter,
 ) {
     /** See [TargetLimiter.limit] for a null [previousTargetKcal]. */
     fun build(
         rawTargetKcal: Double,
         previousTargetKcal: Int?,
-        trendWeightKg: Double,
-        profile: BodyProfile,
-        on: LocalDate,
         situation: TargetSituation,
     ): CalorieTarget {
-        val floor = basalMetabolicRate.kcal(profile, trendWeightKg, on)
-        val limited = limiter.limit(rawTargetKcal, previousTargetKcal, floor)
+        val limited = limiter.limit(rawTargetKcal, previousTargetKcal)
         val notes = buildSet {
             if (limited.limitedByReviewStep) add(TargetNote.REVIEW_STEP_LIMITED)
-            if (limited.atSafetyFloor) add(TargetNote.AT_SAFETY_FLOOR)
         }
         return CalorieTarget(
             caloriesKcal = limited.caloriesKcal,

@@ -16,13 +16,6 @@ data class RuleParameters(
     // Target limits
     val maxChangePerReviewKcal: Int,
 
-    // Basal metabolic rate (Mifflin-St Jeor), used as the safety floor
-    val bmrPerKgKcal: Double,
-    val bmrPerCmKcal: Double,
-    val bmrPerYearKcal: Double,
-    val bmrMaleOffsetKcal: Double,
-    val bmrFemaleOffsetKcal: Double,
-
     // Review schedule
     val reviewIntervalDays: Int,
     val phaseLockDays: Int,

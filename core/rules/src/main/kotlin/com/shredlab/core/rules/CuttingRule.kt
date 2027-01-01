@@ -8,18 +8,12 @@ interface CuttingRule {
      * First target of the phase, lower than the one in force before. Not meant for the very first
      * launch: that target is entered by the user.
      */
-    fun start(
-        days: List<DayData>,
-        previousTargetKcal: Int,
-        profile: BodyProfile,
-        today: LocalDate,
-    ): Estimate<CalorieTarget>
+    fun start(previousTargetKcal: Int): CalorieTarget
 
     /** See [ReviewSchedule.check] for [lastChange]. */
     fun review(
         days: List<DayData>,
         currentTargetKcal: Int,
-        profile: BodyProfile,
         phaseStart: LocalDate,
         lastChange: LocalDate?,
         today: LocalDate,
@@ -38,30 +32,16 @@ class DefaultCuttingRule(
     private val reviewSchedule: ReviewSchedule,
     private val targetBuilder: TargetBuilder,
 ) : CuttingRule {
-    override fun start(
-        days: List<DayData>,
-        previousTargetKcal: Int,
-        profile: BodyProfile,
-        today: LocalDate,
-    ): Estimate<CalorieTarget> = when (val trend = weightTrend.trend(days, today)) {
-        is Estimate.Missing -> trend
-        is Estimate.Available -> Estimate.Available(
-            targetBuilder.build(
-                rawTargetKcal = (previousTargetKcal - parameters.cuttingStepKcal).toDouble(),
-                // The limit between two reviews does not apply to the start of a mode.
-                previousTargetKcal = null,
-                trendWeightKg = trend.value,
-                profile = profile,
-                on = today,
-                situation = TargetSituation.PHASE_START,
-            ),
-        )
-    }
+    override fun start(previousTargetKcal: Int): CalorieTarget = targetBuilder.build(
+        rawTargetKcal = (previousTargetKcal - parameters.cuttingStepKcal).toDouble(),
+        // The limit between two reviews does not apply to the start of a mode.
+        previousTargetKcal = null,
+        situation = TargetSituation.PHASE_START,
+    )
 
     override fun review(
         days: List<DayData>,
         currentTargetKcal: Int,
-        profile: BodyProfile,
         phaseStart: LocalDate,
         lastChange: LocalDate?,
         today: LocalDate,
@@ -86,9 +66,6 @@ class DefaultCuttingRule(
             targetBuilder.build(
                 rawTargetKcal = (currentTargetKcal + change).toDouble(),
                 previousTargetKcal = currentTargetKcal,
-                trendWeightKg = trend.value,
-                profile = profile,
-                on = today,
                 situation = situation,
             ),
         )
