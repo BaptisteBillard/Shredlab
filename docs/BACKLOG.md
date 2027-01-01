@@ -86,13 +86,10 @@ Dépend de : 02 bis
 
 **Contenu**
 - `CuttingRule` : garder, baisser, remonter selon le rythme.
-- `CuttingAlerts` : baisse du volume total. Ajoute le nombre de séries aux données d'entrée des règles.
-- `CuttingPriority` : ordre des situations.
 
 **Vérification**
 - Tests à chaque seuil du tableau.
-- Volume : juste sous et à 20 % de baisse, données absentes dans une des deux fenêtres.
-- L'alerte empêche une baisse, jamais une remontée.
+- Pesées manquantes : aucun changement, avec explication.
 - Première baisse de 200 kcal au début de la phase.
 
 ### 04. Base de données
@@ -164,11 +161,11 @@ Dépend de : 08
 **Contenu**
 - Écran Ajouter une séance : date, séries par muscle.
 - Modification et suppression d'une séance.
-- Volume transmis au bilan, alerte affichée.
+- Archivage seulement : le volume n'entre dans aucune règle.
 
 **Vérification**
 - Nombre de séries invalide refusé, plusieurs séances le même jour.
-- Une baisse de volume bloque bien une baisse de calories, de la saisie à l'écran Aujourd'hui.
+- Une séance enregistrée, modifiée ou supprimée se relit correctement après redémarrage.
 
 ### 10. Règles des autres modes (`core/rules`)
 Dépend de : 03
@@ -188,7 +185,7 @@ Dépend de : 09, 10
 
 **Contenu**
 - Choix entre les quatre modes, cible de départ de chacun.
-- Suggestions : pause au maintien au plancher ou sur alerte, passage au maintien en fin de reverse diet.
+- Suggestions : pause au maintien au plancher, passage au maintien en fin de reverse diet.
 - Réglages : tous les paramètres des règles, retour aux valeurs par défaut.
 
 **Vérification**
@@ -209,7 +206,7 @@ Dépend de : 11
 - Liste de recette suivie avec Health Connect réel.
 
 ## Hors V1
-Suivi de la nourriture consommée (Yazio ou autre), macronutriments, pas, ressenti et commentaire de séance, rythme visé, import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les notifications ne figurent pas dans la spécification et ne sont donc pas prévues.
+Suivi de la nourriture consommée (Yazio ou autre), macronutriments, alertes sur le volume, pas, ressenti et commentaire de séance, rythme visé, import CSV Hevy, serveur, IA, gestion de plusieurs utilisateurs à l'écran. Les notifications ne figurent pas dans la spécification et ne sont donc pas prévues.
 
 ## Réponses et questions
 
@@ -227,7 +224,7 @@ Suivi de la nourriture consommée (Yazio ou autre), macronutriments, pas, ressen
 | Q23. Export | Copie du fichier SQLite, sans import ; sauvegarde automatique Android désactivée |
 | Q24. Installation | APK installé directement, clé de signature hors du dépôt |
 | Q25. Toute première cible | Saisie manuelle au premier lancement |
-| Données suivies | Poids et volume d'entraînement par muscle uniquement |
+| Données suivies | Poids et volume d'entraînement par muscle uniquement. Seul le poids sert au calcul ; le volume est archivé |
 
 ### Questions ouvertes
 **Q26. Premier lancement sans assez de pesées (avant la PR 07).** Le plancher de sécurité demande un poids tendance, donc 3 pesées sur 5 jours. Que faire s'il en manque ?
@@ -248,8 +245,6 @@ L'utilisateur a demandé des choix arbitraires, appuyés sur la littérature qua
 | Q10. Limite de 200 kcal et changement de mode | `TargetLimiter` |
 | Q12. Quatorze premiers jours | `ReviewSchedule` |
 | Q13, Q14. Zone non couverte et montant en sèche | `CuttingRule` |
-| Q16. Fenêtres des alertes | `CuttingAlerts` |
-| Q17. Priorité des situations | `CuttingPriority` |
 | Q18. Maintien | `MaintenanceRule` |
 | Q19. Poids stable | `StableWeightRule` |
 | Q20. Zones non couvertes en reverse diet | `ReverseDietRule` |

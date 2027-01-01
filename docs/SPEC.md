@@ -3,7 +3,7 @@
 ## But
 Donner un objectif calorique qui s'ajuste selon l'évolution du poids, avec une raison claire, selon le mode choisi. Un seul utilisateur en V1, mais chaque table porte un identifiant utilisateur.
 
-**Deux données seulement :** le poids, lu dans Health Connect, et le volume d'entraînement par muscle, saisi à la main.
+**Deux données seulement :** le poids, lu dans Health Connect, et le volume d'entraînement par muscle, saisi à la main. Seul le poids sert au calcul de la cible. Le volume est enregistré et affiché, pour archive et pour de futures fonctionnalités : il n'entre dans aucune règle.
 
 **Hypothèse de base :** la nourriture consommée n'est ni saisie ni lue. Chaque jour, l'application considère que les calories consommées sont égales à la cible acceptée en vigueur ce jour-là. La répartition en macronutriments n'est pas prise en compte.
 
@@ -66,7 +66,6 @@ Plancher de sécurité : métabolisme de base estimé (Mifflin-St Jeor). Homme :
 | Poids stabilisé ou en hausse | Baisser de 200 kcal |
 | Perte d'au moins 0,25 kg et d'au plus 1 % du poids par semaine | Garder les calories |
 | Perte de plus de 1 % par semaine | Remonter de 200 kcal |
-| Volume total en baisse d'au moins 20 % | Ne pas baisser, envisager une pause au maintien |
 
 ## Reverse diet
 - Ajouter 100 kcal par semaine (réglable jusqu'à 150).
@@ -110,8 +109,6 @@ Ces choix complètent les règles ci-dessus et l'emportent en cas d'écart. Ils 
 | `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. Le plancher l'emporte toujours. | Arbitraire |
 | `ReviewSchedule` | Le blocage des 14 premiers jours ne vaut que pour le maintien. | Choix de l'utilisateur |
 | `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. | Choix de l'utilisateur |
-| `CuttingAlerts` | Moyenne des 7 derniers jours comparée aux 7 précédents, pour le total de séries, tous muscles confondus. Pas d'alerte sans données dans les deux fenêtres. | Arbitraire |
-| `CuttingPriority` | Perte trop rapide, puis volume, puis rythme. L'alerte empêche une baisse, jamais une remontée. | Arbitraire, choix prudent |
 | `StableWeightRule` | Voir « Poids stabilisé ». Sur 5 jours, l'erreur est fréquente (environ 4 fois sur 10 sur des pesées simulées). | Choix de l'utilisateur |
 | `ReverseDietRule` | Hausse du poids au-dessus de 0,25 % par semaine : garder, dès la première semaine. | Arbitraire. Aucun avantage démontré face au retour direct au maintien [5], qui reste donc proposé |
 | `MaintenanceRule` | L'ajustement de 100 kcal s'ajoute à la dépense estimée, dans la limite de 200 kcal par bilan. | Arbitraire |
