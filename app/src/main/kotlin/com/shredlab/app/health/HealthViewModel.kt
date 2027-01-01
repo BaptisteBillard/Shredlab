@@ -7,6 +7,7 @@ import com.shredlab.core.data.sync.HealthSynchronizer
 import com.shredlab.core.data.sync.SyncResult
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.repository.DailyMetricsRepository
+import com.shredlab.core.domain.usecase.TargetPlanner
 import com.shredlab.core.health.HealthSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
@@ -34,6 +35,7 @@ data class HealthUiState(
 class HealthViewModel @Inject constructor(
     private val synchronizer: HealthSynchronizer,
     private val source: HealthSource,
+    private val planner: TargetPlanner,
     metrics: DailyMetricsRepository,
 ) : ViewModel() {
     private data class Progress(
@@ -57,6 +59,8 @@ class HealthViewModel @Inject constructor(
             val result = synchronizer.sync()
             val screen = source.externalScreen()
             progress.update { Progress(it.running - 1, result, screen) }
+            // The daily check of the target, on the latest data, whatever the synchronization gave.
+            planner.review()
         }
     }
 }

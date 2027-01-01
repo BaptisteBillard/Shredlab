@@ -25,13 +25,19 @@ import androidx.navigation.compose.rememberNavController
 import com.shredlab.app.R
 import com.shredlab.app.health.HealthScreen
 import com.shredlab.app.health.HealthViewModel
+import com.shredlab.app.settings.SettingsScreen
+import com.shredlab.app.settings.SettingsViewModel
 import com.shredlab.app.today.TodayScreen
 import com.shredlab.app.weight.WeightEntryScreen
 import com.shredlab.app.weight.WeightEntryViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShredlabApp(health: HealthViewModel, weightEntry: WeightEntryViewModel) {
+fun ShredlabApp(
+    health: HealthViewModel,
+    weightEntry: WeightEntryViewModel,
+    settings: SettingsViewModel,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -86,6 +92,7 @@ fun ShredlabApp(health: HealthViewModel, weightEntry: WeightEntryViewModel) {
                             },
                         )
                         Destination.HEALTH -> HealthScreen(health)
+                        Destination.SETTINGS -> SettingsScreen(settings)
                         // Empty for now: each screen gets its content in its own PR (docs/BACKLOG.md).
                         else -> Box(Modifier.fillMaxSize())
                     }
