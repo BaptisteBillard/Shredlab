@@ -19,4 +19,6 @@ val DEFAULT_PARAMETERS = RuleParameters(
     stabilityMinWeighIns = 3,
     stableWeightMaxKgPerWeek = 0.25,
     weighInOutlierKg = 1.0,
+    cuttingStepKcal = 200,
+    cuttingMaxLossPercentPerWeek = 1.0,
 )
