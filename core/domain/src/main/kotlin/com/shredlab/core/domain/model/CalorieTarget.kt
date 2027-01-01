@@ -12,9 +12,6 @@ data class CalorieTarget(
     /** The day it was computed. */
     val date: LocalDate,
     val caloriesKcal: Int,
-    val proteinG: Int,
-    val fatG: Int,
-    val carbsG: Int,
     val status: TargetStatus,
     /** The day the user accepted or refused, null while proposed. May be later than [date]. */
     val decidedOn: LocalDate? = null,

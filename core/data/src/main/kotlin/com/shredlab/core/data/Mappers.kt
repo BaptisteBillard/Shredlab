@@ -1,7 +1,6 @@
 package com.shredlab.core.data
 
 import com.shredlab.core.data.db.CalorieTargetEntity
-import com.shredlab.core.data.db.DailyHealthColumns
 import com.shredlab.core.data.db.DailyMetricsEntity
 import com.shredlab.core.data.db.PhaseEntity
 import com.shredlab.core.data.db.ReasonJson
@@ -10,7 +9,6 @@ import com.shredlab.core.data.db.SessionWithVolumes
 import com.shredlab.core.data.db.UserProfileEntity
 import com.shredlab.core.data.db.WorkoutSessionEntity
 import com.shredlab.core.domain.model.CalorieTarget
-import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Phase
 import com.shredlab.core.domain.model.RuleParameterOverrides
@@ -25,29 +23,10 @@ internal fun UserProfileEntity.toDomain() =
 internal fun UserProfile.toEntity(userId: UserId) =
     UserProfileEntity(userId.value, heightCm, birthDate, sex, parameterOverrides.values)
 
-internal fun DailyMetricsEntity.toDomain() = DailyMetrics(
-    health = DailyHealthData(
-        date = health.date,
-        caloriesKcal = health.caloriesKcal,
-        proteinG = health.proteinG,
-        fatG = health.fatG,
-        carbsG = health.carbsG,
-        steps = health.steps,
-        weightKg = health.weightKg,
-    ),
-    completeOverride = completeOverride,
-)
+internal fun DailyMetricsEntity.toDomain() = DailyMetrics(date, steps, weightKg)
 
-internal fun DailyHealthData.toColumns(userId: UserId) = DailyHealthColumns(
-    userId = userId.value,
-    date = date,
-    caloriesKcal = caloriesKcal,
-    proteinG = proteinG,
-    fatG = fatG,
-    carbsG = carbsG,
-    steps = steps,
-    weightKg = weightKg,
-)
+internal fun DailyMetrics.toEntity(userId: UserId) =
+    DailyMetricsEntity(userId.value, date, steps, weightKg)
 
 internal fun SessionWithVolumes.toDomain() = WorkoutSession(
     id = session.id,
@@ -73,9 +52,6 @@ internal fun CalorieTargetEntity.toDomain() = CalorieTarget(
     id = id,
     date = date,
     caloriesKcal = caloriesKcal,
-    proteinG = proteinG,
-    fatG = fatG,
-    carbsG = carbsG,
     status = status,
     decidedOn = decidedOn,
     reason = TargetReason(reason.situation, reason.notes),
@@ -88,9 +64,6 @@ internal fun CalorieTarget.toEntity(userId: UserId) = CalorieTargetEntity(
     userId = userId.value,
     date = date,
     caloriesKcal = caloriesKcal,
-    proteinG = proteinG,
-    fatG = fatG,
-    carbsG = carbsG,
     status = status,
     decidedOn = decidedOn,
     reason = ReasonJson(reason.situation, reason.notes),

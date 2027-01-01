@@ -26,13 +26,8 @@ interface DailyMetricsDao {
     )
     fun observe(userId: String, from: LocalDate, to: LocalDate): Flow<List<DailyMetricsEntity>>
 
-    /** Leaves `complete_override` untouched. */
-    @Upsert(entity = DailyMetricsEntity::class)
-    suspend fun upsertHealth(days: List<DailyHealthColumns>)
-
-    /** Leaves the health columns untouched. */
-    @Upsert(entity = DailyMetricsEntity::class)
-    suspend fun upsertCompleteOverride(override: CompleteOverrideColumns)
+    @Upsert
+    suspend fun upsert(days: List<DailyMetricsEntity>)
 }
 
 @Dao

@@ -40,34 +40,23 @@ class DaosTest {
         val dao = room.database.dailyMetricsDao()
         // Around a new year: dates are compared as text.
         val days = listOf("2025-12-30", "2025-12-31", "2026-01-01", "2026-01-02").map(LocalDate::parse)
-        dao.upsertHealth(days.reversed().map { health(it) } + health(days[1], user = OTHER))
+        dao.upsert(days.reversed().map { metrics(it) } + metrics(days[1], user = OTHER))
 
         val read = dao.observe(ME, days[1], days[2]).first()
 
-        assertEquals(listOf(days[1], days[2]), read.map { it.health.date })
-        assertEquals(setOf(ME), read.map { it.health.userId }.toSet())
+        assertEquals(listOf(days[1], days[2]), read.map { it.date })
+        assertEquals(setOf(ME), read.map { it.userId }.toSet())
     }
 
     @Test
-    fun `synchronization replaces health data and keeps the manual correction`() = runTest {
+    fun `synchronization replaces a day, removed values included`() = runTest {
         val dao = room.database.dailyMetricsDao()
-        dao.upsertHealth(listOf(health(DAY, calories = 2000.0)))
-        dao.upsertCompleteOverride(CompleteOverrideColumns(ME, DAY, true))
-        assertEquals(DailyMetricsEntity(health(DAY, calories = 2000.0), true), day(dao))
+        dao.upsert(listOf(metrics(DAY, weightKg = 70.5)))
+        assertEquals(listOf(metrics(DAY, weightKg = 70.5)), dao.observe(ME, DAY, DAY).first())
 
         // Deleted at the source.
-        dao.upsertHealth(listOf(health(DAY, calories = null)))
-        assertEquals(DailyMetricsEntity(health(DAY, calories = null), true), day(dao))
-    }
-
-    @Test
-    fun `correction works before any synchronization and can be removed`() = runTest {
-        val dao = room.database.dailyMetricsDao()
-        dao.upsertCompleteOverride(CompleteOverrideColumns(ME, DAY, false))
-        assertEquals(DailyMetricsEntity(health(DAY), false), day(dao))
-
-        dao.upsertCompleteOverride(CompleteOverrideColumns(ME, DAY, null))
-        assertEquals(DailyMetricsEntity(health(DAY), null), day(dao))
+        dao.upsert(listOf(metrics(DAY)))
+        assertEquals(listOf(metrics(DAY)), dao.observe(ME, DAY, DAY).first())
     }
 
     @Test
@@ -169,16 +158,14 @@ class DaosTest {
         assertEquals(DAY.plusDays(7), decided?.decidedOn)
     }
 
-    private suspend fun day(dao: DailyMetricsDao) = dao.observe(ME, DAY, DAY).first().single()
-
     private fun volumeCount(): Int =
         room.database.query("SELECT COUNT(*) FROM session_volume", null).use {
             it.moveToFirst()
             it.getInt(0)
         }
 
-    private fun health(date: LocalDate, calories: Double? = null, user: String = ME) =
-        DailyHealthColumns(user, date, calories, null, null, null, null, null)
+    private fun metrics(date: LocalDate, weightKg: Double? = null, user: String = ME) =
+        DailyMetricsEntity(user, date, steps = null, weightKg = weightKg)
 
     private fun session() = WorkoutSessionEntity(0, ME, DAY, feeling = 7, comment = null)
 
@@ -191,9 +178,6 @@ class DaosTest {
         userId = ME,
         date = date,
         caloriesKcal = 2000,
-        proteinG = 100,
-        fatG = 50,
-        carbsG = 287,
         status = TargetStatus.PROPOSED,
         decidedOn = null,
         reason = ReasonJson("SITUATION", setOf("NOTE")),

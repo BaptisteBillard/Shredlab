@@ -1,13 +1,11 @@
 package com.shredlab.core.data
 
 import com.shredlab.core.data.db.CalorieTargetDao
-import com.shredlab.core.data.db.CompleteOverrideColumns
 import com.shredlab.core.data.db.DailyMetricsDao
 import com.shredlab.core.data.db.PhaseDao
 import com.shredlab.core.data.db.UserProfileDao
 import com.shredlab.core.data.db.WorkoutSessionDao
 import com.shredlab.core.domain.model.CalorieTarget
-import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Phase
 import com.shredlab.core.domain.model.TargetStatus
@@ -41,11 +39,8 @@ internal class RoomDailyMetricsRepository @Inject constructor(
     override fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>> =
         dao.observe(userId.value, from, to).map { days -> days.map { it.toDomain() } }
 
-    override suspend fun saveHealthData(days: List<DailyHealthData>) =
-        dao.upsertHealth(days.map { it.toColumns(userId) })
-
-    override suspend fun setCompleteOverride(date: LocalDate, complete: Boolean?) =
-        dao.upsertCompleteOverride(CompleteOverrideColumns(userId.value, date, complete))
+    override suspend fun save(days: List<DailyMetrics>) =
+        dao.upsert(days.map { it.toEntity(userId) })
 }
 
 internal class RoomWorkoutSessionRepository @Inject constructor(

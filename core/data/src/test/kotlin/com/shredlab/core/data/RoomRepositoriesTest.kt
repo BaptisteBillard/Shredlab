@@ -2,7 +2,6 @@ package com.shredlab.core.data
 
 import com.shredlab.core.data.db.InMemoryDatabase
 import com.shredlab.core.domain.model.CalorieTarget
-import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Muscle
 import com.shredlab.core.domain.model.Phase
@@ -56,11 +55,10 @@ class RoomRepositoriesTest {
     @Test
     fun `daily metrics come back as saved`() = runTest {
         val repository = RoomDailyMetricsRepository(room.database.dailyMetricsDao(), user)
-        val health = DailyHealthData(DAY, 2000.0, 101.0, 52.0, 203.0, 9004, 70.5)
-        repository.saveHealthData(listOf(health))
-        repository.setCompleteOverride(DAY, false)
+        val metrics = DailyMetrics(DAY, steps = 9004, weightKg = 70.5)
+        repository.save(listOf(metrics))
 
-        assertEquals(listOf(DailyMetrics(health, false)), repository.observe(DAY, DAY).first())
+        assertEquals(listOf(metrics), repository.observe(DAY, DAY).first())
     }
 
     @Test
@@ -101,9 +99,6 @@ class RoomRepositoriesTest {
         val target = CalorieTarget(
             date = DAY,
             caloriesKcal = 2000,
-            proteinG = 101,
-            fatG = 52,
-            carbsG = 203,
             status = TargetStatus.PROPOSED,
             reason = TargetReason("SITUATION", setOf("NOTE_1", "NOTE_2")),
             rulesVersion = 4,

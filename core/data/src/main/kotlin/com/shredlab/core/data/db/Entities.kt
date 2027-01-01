@@ -27,27 +27,10 @@ data class UserProfileEntity(
 
 @Entity(tableName = "daily_metrics", primaryKeys = ["user_id", "date"])
 data class DailyMetricsEntity(
-    @Embedded val health: DailyHealthColumns,
-    @ColumnInfo(name = "complete_override") val completeOverride: Boolean?,
-)
-
-/** The columns of `daily_metrics` owned by the synchronization. */
-data class DailyHealthColumns(
     @ColumnInfo(name = "user_id") val userId: String,
     val date: LocalDate,
-    @ColumnInfo(name = "calories_kcal") val caloriesKcal: Double?,
-    @ColumnInfo(name = "protein_g") val proteinG: Double?,
-    @ColumnInfo(name = "fat_g") val fatG: Double?,
-    @ColumnInfo(name = "carbs_g") val carbsG: Double?,
     val steps: Long?,
     @ColumnInfo(name = "weight_kg") val weightKg: Double?,
-)
-
-/** The column of `daily_metrics` owned by the user. */
-data class CompleteOverrideColumns(
-    @ColumnInfo(name = "user_id") val userId: String,
-    val date: LocalDate,
-    @ColumnInfo(name = "complete_override") val completeOverride: Boolean?,
 )
 
 @Entity(tableName = "workout_session", indices = [Index("user_id", "date")])
@@ -100,9 +83,6 @@ data class CalorieTargetEntity(
     @ColumnInfo(name = "user_id") val userId: String,
     val date: LocalDate,
     @ColumnInfo(name = "calories_kcal") val caloriesKcal: Int,
-    @ColumnInfo(name = "protein_g") val proteinG: Int,
-    @ColumnInfo(name = "fat_g") val fatG: Int,
-    @ColumnInfo(name = "carbs_g") val carbsG: Int,
     val status: TargetStatus,
     /** Null while proposed. */
     @ColumnInfo(name = "decided_on") val decidedOn: LocalDate?,

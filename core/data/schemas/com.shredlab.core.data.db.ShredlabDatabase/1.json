@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c6aea63315e52447741f18f47db28fb7",
+    "identityHash": "dd86d8edd8cc63122fdc06fdf7182d89",
     "entities": [
       {
         "tableName": "user_profile",
@@ -45,52 +45,27 @@
       },
       {
         "tableName": "daily_metrics",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`complete_override` INTEGER, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `calories_kcal` REAL, `protein_g` REAL, `fat_g` REAL, `carbs_g` REAL, `steps` INTEGER, `weight_kg` REAL, PRIMARY KEY(`user_id`, `date`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `steps` INTEGER, `weight_kg` REAL, PRIMARY KEY(`user_id`, `date`))",
         "fields": [
           {
-            "fieldPath": "completeOverride",
-            "columnName": "complete_override",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "health.userId",
+            "fieldPath": "userId",
             "columnName": "user_id",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "health.date",
+            "fieldPath": "date",
             "columnName": "date",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "health.caloriesKcal",
-            "columnName": "calories_kcal",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "health.proteinG",
-            "columnName": "protein_g",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "health.fatG",
-            "columnName": "fat_g",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "health.carbsG",
-            "columnName": "carbs_g",
-            "affinity": "REAL"
-          },
-          {
-            "fieldPath": "health.steps",
+            "fieldPath": "steps",
             "columnName": "steps",
             "affinity": "INTEGER"
           },
           {
-            "fieldPath": "health.weightKg",
+            "fieldPath": "weightKg",
             "columnName": "weight_kg",
             "affinity": "REAL"
           }
@@ -266,7 +241,7 @@
       },
       {
         "tableName": "calorie_target",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `calories_kcal` INTEGER NOT NULL, `protein_g` INTEGER NOT NULL, `fat_g` INTEGER NOT NULL, `carbs_g` INTEGER NOT NULL, `status` TEXT NOT NULL, `decided_on` TEXT, `reason` TEXT NOT NULL, `rules_version` INTEGER NOT NULL, `rule_parameters` TEXT NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `user_id` TEXT NOT NULL, `date` TEXT NOT NULL, `calories_kcal` INTEGER NOT NULL, `status` TEXT NOT NULL, `decided_on` TEXT, `reason` TEXT NOT NULL, `rules_version` INTEGER NOT NULL, `rule_parameters` TEXT NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -289,24 +264,6 @@
           {
             "fieldPath": "caloriesKcal",
             "columnName": "calories_kcal",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "proteinG",
-            "columnName": "protein_g",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "fatG",
-            "columnName": "fat_g",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "carbsG",
-            "columnName": "carbs_g",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -362,7 +319,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c6aea63315e52447741f18f47db28fb7')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dd86d8edd8cc63122fdc06fdf7182d89')"
     ]
   }
 }

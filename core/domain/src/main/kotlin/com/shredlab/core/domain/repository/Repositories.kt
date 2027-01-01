@@ -1,7 +1,6 @@
 package com.shredlab.core.domain.repository
 
 import com.shredlab.core.domain.model.CalorieTarget
-import com.shredlab.core.domain.model.DailyHealthData
 import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Phase
 import com.shredlab.core.domain.model.UserProfile
@@ -22,11 +21,8 @@ interface DailyMetricsRepository {
     /** Days with a row only, oldest first. */
     fun observe(from: LocalDate, to: LocalDate): Flow<List<DailyMetrics>>
 
-    /** Replaces the health data of these days, removed values included. Keeps manual corrections. */
-    suspend fun saveHealthData(days: List<DailyHealthData>)
-
-    /** Null removes the correction. Works for a day without health data. */
-    suspend fun setCompleteOverride(date: LocalDate, complete: Boolean?)
+    /** Replaces these days, removed values included. */
+    suspend fun save(days: List<DailyMetrics>)
 }
 
 interface WorkoutSessionRepository {
