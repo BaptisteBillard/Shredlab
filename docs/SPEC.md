@@ -108,7 +108,7 @@ Ces choix complètent les règles ci-dessus et l'emportent en cas d'écart. Ils 
 | `ExpenditureEstimator` | Calories consommées = cible en vigueur. Sans assez de données : aucune estimation, et affichage de ce qui manque. La toute première cible est saisie par l'utilisateur. | Choix de l'utilisateur ; principe du bilan énergétique [2] |
 | `TargetLimiter` | La limite de 200 kcal ne vaut qu'entre deux bilans, pas pour la cible de départ d'un mode ni le retour direct au maintien. Le plancher l'emporte toujours. | Arbitraire |
 | `ReviewSchedule` | Le blocage des 14 premiers jours ne vaut que pour le maintien. | Choix de l'utilisateur |
-| `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. | Choix de l'utilisateur |
+| `CuttingRule` | Applique le tableau de la sèche par pas de 200 kcal, sans calcul de dépense. La perte par semaine se mesure sur la même droite de 5 jours que « Poids stabilisé », rapportée au poids tendance. | Choix de l'utilisateur |
 | `StableWeightRule` | Voir « Poids stabilisé ». Sur 5 jours, l'erreur est fréquente (environ 4 fois sur 10 sur des pesées simulées). | Choix de l'utilisateur |
 | `ReverseDietRule` | Hausse du poids au-dessus de 0,25 % par semaine : garder, dès la première semaine. | Arbitraire. Aucun avantage démontré face au retour direct au maintien [5], qui reste donc proposé |
 | `MaintenanceRule` | L'ajustement de 100 kcal s'ajoute à la dépense estimée, dans la limite de 200 kcal par bilan. | Arbitraire |
