@@ -7,17 +7,12 @@ package com.shredlab.core.rules
 class RuleSet(
     val parameters: RuleParameters = DEFAULT_PARAMETERS,
     val basalMetabolicRate: BasalMetabolicRate = MifflinStJeorRate(parameters),
-    val dayCompleteness: DayCompletenessRule = DefaultDayCompletenessRule(parameters),
     val weightTrend: WeightTrendEstimator = DefaultWeightTrendEstimator(parameters),
-    val expenditure: ExpenditureEstimator =
-        DefaultExpenditureEstimator(parameters, weightTrend, dayCompleteness, basalMetabolicRate),
+    val expenditure: ExpenditureEstimator = DefaultExpenditureEstimator(parameters, weightTrend),
     val targetFormula: TargetFormula = DefaultTargetFormula(parameters),
     targetLimiter: TargetLimiter = DefaultTargetLimiter(parameters),
-    macroSplitter: MacroSplitter = DefaultMacroSplitter(parameters),
     val stableWeight: StableWeightRule = DefaultStableWeightRule(parameters),
-    val adherence: AdherenceRule = DefaultAdherenceRule(parameters),
     val reviewSchedule: ReviewSchedule = DefaultReviewSchedule(parameters),
 ) {
-    val targetBuilder =
-        TargetBuilder(parameters, basalMetabolicRate, targetLimiter, macroSplitter)
+    val targetBuilder = TargetBuilder(parameters, basalMetabolicRate, targetLimiter)
 }

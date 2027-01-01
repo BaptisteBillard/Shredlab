@@ -13,9 +13,9 @@ class RuleSetTest {
             override fun change(days: List<DayData>, on: LocalDate) =
                 Estimate.Available(WeightChange(81.0, 80.0, 14))
         }
-        val days = (1..14).map { DayData(daysAgo(it), caloriesKcal = 2200.0) }
+        val days = (1..14).map { DayData(daysAgo(it), targetKcal = 2200) }
 
-        val estimate = RuleSet(weightTrend = fakeTrend).expenditure.estimate(days, MAN, TODAY)
+        val estimate = RuleSet(weightTrend = fakeTrend).expenditure.estimate(days, TODAY)
 
         assertEquals(2750.0, (estimate as Estimate.Available).value.kcalPerDay, 1e-9)
     }

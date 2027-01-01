@@ -9,11 +9,10 @@ class TargetBuilderTest {
 
     @Test
     fun `a target records its reason, rules version and parameters`() {
-        val parameters = DEFAULT_PARAMETERS.copy(proteinPerKgG = 2.2)
+        val parameters = DEFAULT_PARAMETERS.copy(maxChangePerReviewKcal = 150)
         assertEquals(
             CalorieTarget(
                 caloriesKcal = 2000,
-                macros = Macros(176, 80, 144),
                 reason = TargetReason(TargetSituation.PHASE_START),
                 rulesVersion = RULES_VERSION,
                 parameters = parameters,
@@ -34,11 +33,5 @@ class TargetBuilderTest {
         val target = build(2000.0, 2500)
         assertEquals(2300, target.caloriesKcal)
         assertEquals(setOf(TargetNote.REVIEW_STEP_LIMITED), target.reason.notes)
-    }
-
-    @Test
-    fun `reduced macros are noted`() {
-        val target = build(2000.0, null, RuleSet(DEFAULT_PARAMETERS.copy(fatPerKgG = 2.0)))
-        assertEquals(setOf(TargetNote.FAT_REDUCED), target.reason.notes)
     }
 }
