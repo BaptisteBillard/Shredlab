@@ -23,15 +23,8 @@ sealed interface MissingData {
         override val required: Int,
     ) : MissingData
 
-    data class CompleteDays(
-        override val from: LocalDate,
-        override val to: LocalDate,
-        override val found: Int,
-        override val required: Int,
-    ) : MissingData
-
-    /** Days on which the target was followed. */
-    data class FollowedDays(
+    /** Days on which a target was in force. */
+    data class TargetDays(
         override val from: LocalDate,
         override val to: LocalDate,
         override val found: Int,

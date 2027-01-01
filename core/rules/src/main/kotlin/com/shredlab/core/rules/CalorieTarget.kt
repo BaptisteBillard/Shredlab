@@ -3,16 +3,9 @@ package com.shredlab.core.rules
 /** A target with everything needed to explain it later, even after the rules or settings change. */
 data class CalorieTarget(
     val caloriesKcal: Int,
-    val macros: Macros,
     val reason: TargetReason,
     val rulesVersion: Int,
     val parameters: RuleParameters,
-)
-
-data class Macros(
-    val proteinG: Int,
-    val fatG: Int,
-    val carbsG: Int,
 )
 
 data class TargetReason(
@@ -32,10 +25,4 @@ enum class TargetNote {
 
     /** The target sits on the safety floor: a break at maintenance should be suggested. */
     AT_SAFETY_FLOOR,
-
-    /** Protein and fat did not fit: no carbs, and less fat than planned. */
-    FAT_REDUCED,
-
-    /** Protein alone did not fit: no carbs, no fat, and less protein than planned. */
-    PROTEIN_REDUCED,
 }

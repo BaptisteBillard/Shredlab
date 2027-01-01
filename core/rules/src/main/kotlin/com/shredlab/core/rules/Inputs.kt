@@ -18,8 +18,7 @@ data class BodyProfile(
  */
 data class DayData(
     val date: LocalDate,
-    val caloriesKcal: Double? = null,
+    /** Target in force that day. Intake is not measured: it is assumed to equal this target. */
+    val targetKcal: Int? = null,
     val weightKg: Double? = null,
-    /** Manual correction by the user, null when there is none. */
-    val completeOverride: Boolean? = null,
 )
