@@ -9,7 +9,6 @@ class RuleSet(
     val basalMetabolicRate: BasalMetabolicRate = MifflinStJeorRate(parameters),
     val weightTrend: WeightTrendEstimator = DefaultWeightTrendEstimator(parameters),
     val expenditure: ExpenditureEstimator = DefaultExpenditureEstimator(parameters, weightTrend),
-    val targetFormula: TargetFormula = DefaultTargetFormula(parameters),
     targetLimiter: TargetLimiter = DefaultTargetLimiter(parameters),
     val stableWeight: StableWeightRule = DefaultStableWeightRule(parameters),
     val reviewSchedule: ReviewSchedule = DefaultReviewSchedule(parameters),
