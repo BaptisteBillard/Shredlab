@@ -76,7 +76,8 @@ internal class RoomPhaseRepository @Inject constructor(
     override fun observeAll(): Flow<List<Phase>> =
         dao.observeAll(userId.value).map { phases -> phases.map { it.toDomain() } }
 
-    override suspend fun start(phase: Phase): Long = dao.insert(phase.toEntity(userId))
+    override suspend fun start(phase: Phase, firstTarget: CalorieTarget?): Long =
+        dao.start(phase.toEntity(userId), firstTarget?.toEntity(userId))
 }
 
 internal class RoomCalorieTargetRepository @Inject constructor(
@@ -88,6 +89,9 @@ internal class RoomCalorieTargetRepository @Inject constructor(
 
     override fun observeLatestAccepted(): Flow<CalorieTarget?> =
         dao.observeLatestAccepted(userId.value).map { it?.toDomain() }
+
+    override fun observeAccepted(): Flow<List<CalorieTarget>> =
+        dao.observeAccepted(userId.value).map { targets -> targets.map { it.toDomain() } }
 
     override fun observeLatestDecided(): Flow<CalorieTarget?> =
         dao.observeLatestDecided(userId.value).map { it?.toDomain() }

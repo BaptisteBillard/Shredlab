@@ -53,8 +53,10 @@ interface PhaseRepository {
     /** Oldest first. */
     fun observeAll(): Flow<List<Phase>>
 
-    /** Returns the id of the new phase. */
-    suspend fun start(phase: Phase): Long
+    /**
+     * Saves the new phase and its first target together, or neither. Returns the id of the phase.
+     */
+    suspend fun start(phase: Phase, firstTarget: CalorieTarget? = null): Long
 }
 
 interface CalorieTargetRepository {
@@ -63,6 +65,9 @@ interface CalorieTargetRepository {
 
     /** The target accepted last: the one to follow. */
     fun observeLatestAccepted(): Flow<CalorieTarget?>
+
+    /** Every accepted target, in the order they came into force. */
+    fun observeAccepted(): Flow<List<CalorieTarget>>
 
     /** The target accepted or refused last: the delay before the next proposal starts there. */
     fun observeLatestDecided(): Flow<CalorieTarget?>

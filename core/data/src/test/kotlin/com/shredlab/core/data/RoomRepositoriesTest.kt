@@ -143,6 +143,35 @@ class RoomRepositoriesTest {
         )
     }
 
+    @Test
+    fun `a phase is saved with its first target, and accepted targets come in order`() = runTest {
+        val phases = RoomPhaseRepository(room.database.phaseDao(), user)
+        val targets = RoomCalorieTargetRepository(room.database.calorieTargetDao(), user)
+        val first = CalorieTarget(
+            date = DAY,
+            caloriesKcal = 2000,
+            status = TargetStatus.ACCEPTED,
+            decidedOn = DAY,
+            reason = TargetReason("SITUATION"),
+            rulesVersion = 4,
+            parameters = mapOf("a" to 1.5),
+        )
+        phases.start(Phase(mode = Mode.CUTTING, startDate = DAY), first)
+        // Computed before the next one, accepted after it.
+        val late = targets.add(
+            first.copy(caloriesKcal = 1800, status = TargetStatus.PROPOSED, decidedOn = null),
+        )
+        targets.add(first.copy(caloriesKcal = 1900, decidedOn = DAY.plusDays(1)))
+        targets.add(first.copy(status = TargetStatus.REJECTED))
+        targets.accept(late, DAY.plusDays(2))
+
+        assertEquals(1, phases.observeAll().first().size)
+        assertEquals(
+            listOf(2000, 1900, 1800),
+            targets.observeAccepted().first().map { it.caloriesKcal },
+        )
+    }
+
     private companion object {
         val DAY: LocalDate = LocalDate.of(2026, 1, 15)
     }
