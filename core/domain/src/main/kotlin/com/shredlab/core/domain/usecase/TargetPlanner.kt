@@ -1,6 +1,7 @@
 package com.shredlab.core.domain.usecase
 
 import com.shredlab.core.domain.model.CalorieTarget
+import com.shredlab.core.domain.model.DailyMetrics
 import com.shredlab.core.domain.model.Phase
 import com.shredlab.core.domain.model.TargetReason
 import com.shredlab.core.domain.model.TargetStatus
@@ -53,6 +54,19 @@ sealed interface ReviewResult {
     /** No review today: too early, or data is missing. */
     data class NotDue(val status: ReviewStatus.Blocked) : ReviewResult
 }
+
+/** What the Today screen shows. */
+data class TodayOverview(
+    val review: ReviewResult,
+    /** Null when cutting has not started. */
+    val cuttingSince: LocalDate?,
+    /** The target to follow, null before the first one. */
+    val target: CalorieTarget?,
+    val trendKg: Estimate<Double>,
+    /** The most recent weigh-in among the days the rules look at. */
+    val latestWeighIn: DailyMetrics?,
+    val today: LocalDate,
+)
 
 /**
  * Gathers the data, calls the rules and saves what they propose. No target is computed here.
@@ -141,6 +155,33 @@ class TargetPlanner(
         }
     }
 
+    /** Runs the daily check, then gathers what it was based on. */
+    suspend fun overview(): TodayOverview {
+        val review = review()
+        val today = LocalDate.now(clock())
+        val rules = rules()
+        val history = metrics.observe(firstDay(rules, today), today).first()
+        return TodayOverview(
+            review = review,
+            cuttingSince = phases.observeCurrent().first()?.takeIf { it.mode == Mode.CUTTING }?.startDate,
+            target = targets.observeLatestAccepted().first(),
+            trendKg = rules.weightTrend.trend(days(rules, today), today),
+            latestWeighIn = history.lastOrNull { it.weightKg != null },
+            today = today,
+        )
+    }
+
+    /** The user follows the proposed target from today on. Ignored once it is answered. */
+    suspend fun accept(id: Long) = answer(id) { today -> targets.accept(id, today) }
+
+    /** The user keeps the current target. Ignored once the proposal is answered. */
+    suspend fun refuse(id: Long) = answer(id) { today -> targets.refuse(id, today) }
+
+    private suspend fun answer(id: Long, save: suspend (LocalDate) -> Unit) = mutex.withLock {
+        val latest = targets.observeLatest().first()
+        if (latest?.id == id && latest.status == TargetStatus.PROPOSED) save(LocalDate.now(clock()))
+    }
+
     private suspend fun rules() =
         RuleSet(profile.observe().first().parameterOverrides.toParameters())
 
@@ -149,12 +190,7 @@ class TargetPlanner(
      * that day.
      */
     private suspend fun days(rules: RuleSet, today: LocalDate): List<DayData> {
-        val parameters = rules.parameters
-        val history = maxOf(
-            parameters.observationWindowDays + parameters.trendWindowDays,
-            parameters.stabilityWindowDays,
-        )
-        val from = today.minusDays(history.toLong())
+        val from = firstDay(rules, today)
         val weights = metrics.observe(from, today).first().associate { it.date to it.weightKg }
         val accepted = targets.observeAccepted().first()
         return generateSequence(from) { it.plusDays(1) }
@@ -164,6 +200,16 @@ class TargetPlanner(
                 DayData(date, inForce?.caloriesKcal, weights[date])
             }
             .toList()
+    }
+
+    /** First day of the history the rules need. */
+    private fun firstDay(rules: RuleSet, today: LocalDate): LocalDate {
+        val parameters = rules.parameters
+        val history = maxOf(
+            parameters.observationWindowDays + parameters.trendWindowDays,
+            parameters.stabilityWindowDays,
+        )
+        return today.minusDays(history.toLong())
     }
 
     private fun proposal(computed: ComputedTarget, today: LocalDate) = CalorieTarget(
