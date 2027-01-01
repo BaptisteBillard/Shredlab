@@ -18,6 +18,7 @@ Interface de l'application, issues et pull requests en français. Code et identi
 
 ## Règles
 - La nourriture consommée n'est ni saisie ni lue : elle est supposée égale à la cible en vigueur. Pas de macronutriments.
+- Données suivies en V1 : le poids (Health Connect) et le volume d'entraînement par muscle (saisie). Rien d'autre sans accord.
 - Accès aux données de santé uniquement via `HealthSource`.
 - Toute règle de calcul vit dans `core/rules`, avec tests unitaires. Aucun seuil écrit en dur ailleurs que dans le fichier des paramètres par défaut.
 - Chaque cible calorique enregistre sa raison, la version des règles et les paramètres utilisés.
