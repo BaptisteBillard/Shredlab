@@ -12,6 +12,8 @@ class RuleSet(
     targetLimiter: TargetLimiter = DefaultTargetLimiter(parameters),
     val stableWeight: StableWeightRule = DefaultStableWeightRule(parameters),
     val reviewSchedule: ReviewSchedule = DefaultReviewSchedule(parameters),
-) {
-    val targetBuilder = TargetBuilder(parameters, basalMetabolicRate, targetLimiter)
-}
+    val targetBuilder: TargetBuilder =
+        TargetBuilder(parameters, basalMetabolicRate, targetLimiter),
+    val cutting: CuttingRule =
+        DefaultCuttingRule(parameters, weightTrend, stableWeight, reviewSchedule, targetBuilder),
+)
