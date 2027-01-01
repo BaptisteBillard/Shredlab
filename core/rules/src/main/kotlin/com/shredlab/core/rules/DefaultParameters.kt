@@ -20,3 +20,6 @@ val DEFAULT_PARAMETERS = RuleParameters(
 
 /** Weights accepted when the user enters one, in kg. Only catches typing mistakes. */
 val ACCEPTED_WEIGHT_KG = 30.0..300.0
+
+/** Targets accepted when the user enters one, in kcal. Only catches typing mistakes: not a floor. */
+val ACCEPTED_TARGET_KCAL = 500..10_000
